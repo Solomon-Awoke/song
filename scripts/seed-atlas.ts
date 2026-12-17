@@ -1,6 +1,9 @@
 import mongoose from "mongoose";
 
-const URI = process.env.MONGODB_URI || "mongodb+srv://admin:admin@mezmurlyrics.cvnur77.mongodb.net/song?retryWrites=true&w=majority&appName=mezmurLyrics";
+const URI = process.env.MONGODB_URI;
+if (!URI) {
+  throw new Error("Set MONGODB_URI before running this script");
+}
 
 async function seed() {
   await mongoose.connect(URI);
