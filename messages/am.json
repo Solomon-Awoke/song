@@ -134,10 +134,12 @@
     "siteName": "የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን መንፈሳዊ መዝሙራት",
     "notFoundTitle": "መዝሙር አልተገኘም",
     "notFoundMessage": "የሚፈልጉት መዝሙር ተወግዶ ወይም ስሙ ተቀይሮ ሊሆን ይችላል፤ አልያም የለም።",
-    "backToHome": "ወደ መነሻ ገጽ ይመለሱ"
+    "backToHome": "ወደ መነሻ ገጽ ይመለሱ",
+    "singer": "ዘማሪ፦"
   },
   "SongCard": {
-    "songCount": "{count, plural, one {# መዝሙር} other {# መዝሙራት}}"
+    "songCount": "{count, plural, one {# መዝሙር} other {# መዝሙራት}}",
+    "singer": "ዘማሪ፦"
   },
   "Share": {
     "shareText": "{title} — የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን መንፈሳዊ መዝሙራት",
