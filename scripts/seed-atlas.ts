@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const URI = process.env.MONGODB_URI;
+const URI: string = process.env.MONGODB_URI ?? "";
 if (!URI) {
   throw new Error("Set MONGODB_URI before running this script");
 }
