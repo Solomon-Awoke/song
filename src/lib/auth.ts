@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import clientPromise from "./mongo-client";
 import User from "@/models/User";
 import dbConnect from "@/lib/db";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: MongoDBAdapter(clientPromise),
@@ -24,11 +25,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials?.email || !credentials?.password) return null;
 
+        const email = String(credentials.email).trim();
+        const ip = request ? getClientIp(request.headers) : "unknown";
+        // Slow down password guessing: per IP and per account
+        if (
+          !rateLimit(`login:${ip}`, 20, 15 * 60 * 1000).allowed ||
+          !rateLimit(`login-email:${email.toLowerCase()}`, 10, 15 * 60 * 1000).allowed
+        ) {
+          return null;
+        }
+
         await dbConnect();
-        const user = await User.findOne({ email: credentials.email });
+        const user = await User.findOne({ email });
         if (!user || !user.password) return null;
 
         const isValid = await bcrypt.compare(

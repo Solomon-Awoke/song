@@ -2,12 +2,11 @@ import { NextRequest } from "next/server";
 import dbConnect from "@/lib/db";
 import Song from "@/models/Song";
 import { successResponse, errorResponse } from "@/lib/api-helpers";
+import { safeSearchRegex } from "@/lib/regex";
 
-// This is an optional server-side search fallback
-// Primary search is client-side via Fuse.js
+// Optional server-side search fallback. Primary search is client-side via Fuse.js
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const query = searchParams.get("q");
+  const query = new URL(request.url).searchParams.get("q");
 
   if (!query || query.trim().length === 0) {
     return errorResponse("Query parameter 'q' is required", 400);
@@ -15,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   await dbConnect();
 
-  const regex = new RegExp(query, "i");
+  const regex = safeSearchRegex(query);
   const songs = await Song.find({
     isApproved: true,
     $or: [
@@ -24,6 +23,7 @@ export async function GET(request: NextRequest) {
       { lyricsAm: regex },
       { lyricsEn: regex },
       { tags: regex },
+      { author: regex },
     ],
   })
     .populate("category", "nameAm nameEn slug")

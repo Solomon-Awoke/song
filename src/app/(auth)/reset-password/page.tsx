@@ -26,8 +26,8 @@ function ResetPasswordForm() {
   function validate(): boolean {
     const errors: { password?: string; confirmPassword?: string } = {};
 
-    if (!password || password.length < 6) {
-      errors.password = "Password must be at least 6 characters";
+    if (!password || password.length < 8) {
+      errors.password = "Password must be at least 8 characters";
     }
     if (!confirmPassword) {
       errors.confirmPassword = "Please confirm your password";
@@ -153,13 +153,13 @@ function ResetPasswordForm() {
                     }
                   }}
                   required
-                  minLength={6}
+                  minLength={8}
                   className={`w-full rounded-lg border bg-bg-deep py-2.5 pl-10 pr-10 text-text-primary placeholder-gray-500 transition-colors focus:outline-none focus:ring-1 ${
                     fieldErrors.password
                       ? "border-red-accent focus:border-red-accent focus:ring-red-accent"
                       : "border-gold/20 focus:border-gold focus:ring-gold"
                   }`}
-                  placeholder="•••••••• (min 6 characters)"
+                  placeholder="•••••••• (min 8 characters)"
                 />
                 <button
                   type="button"

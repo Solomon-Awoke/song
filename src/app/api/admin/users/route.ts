@@ -3,6 +3,7 @@ import dbConnect from "@/lib/db";
 import User from "@/models/User";
 import Song from "@/models/Song";
 import { successResponse, errorResponse, getAuthUser } from "@/lib/api-helpers";
+import { updateRoleSchema } from "@/lib/validations";
 
 const VALID_ROLES = ["viewer", "contributor", "editor", "admin"] as const;
 
@@ -56,19 +57,14 @@ export async function PUT(request: NextRequest) {
     return errorResponse("Forbidden", 403);
   }
 
-  const body = await request.json();
-  const { userId, role } = body;
-
-  if (!userId || !role) {
-    return errorResponse("userId and role are required", 400);
-  }
-
-  if (!VALID_ROLES.includes(role)) {
+  const parsed = updateRoleSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
     return errorResponse(
-      `Invalid role. Must be one of: ${VALID_ROLES.join(", ")}`,
+      `userId and a valid role are required (${VALID_ROLES.join(", ")})`,
       400
     );
   }
+  const { userId, role } = parsed.data;
 
   const targetUser = await User.findById(userId);
   if (!targetUser) {

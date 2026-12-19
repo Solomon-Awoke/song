@@ -49,8 +49,8 @@ export default function RegisterPage() {
 
     if (!password) {
       errors.password = "Password is required";
-    } else if (password.length < 6) {
-      errors.password = "Password must be at least 6 characters";
+    } else if (password.length < 8) {
+      errors.password = "Password must be at least 8 characters";
     }
 
     if (!confirmPassword) {
@@ -214,13 +214,13 @@ export default function RegisterPage() {
                   }
                 }}
                 required
-                minLength={6}
+                minLength={8}
                 className={`w-full rounded-lg border bg-bg-deep py-2.5 pl-10 pr-10 text-text-primary placeholder-gray-500 transition-colors focus:outline-none focus:ring-1 ${
                   fieldErrors.password
                     ? "border-red-accent focus:border-red-accent focus:ring-red-accent"
                     : "border-gold/20 focus:border-gold focus:ring-gold"
                 }`}
-                placeholder="•••••••• (min 6 characters)"
+                placeholder="•••••••• (min 8 characters)"
               />
               <button
                 type="button"

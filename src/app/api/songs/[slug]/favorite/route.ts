@@ -11,7 +11,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const { slug } = await params;
   await dbConnect();
 
-  const song = await Song.findOne({ slug });
+  const song = await Song.findOne({ slug: String(slug), isApproved: true });
   if (!song) return errorResponse("Song not found", 404);
 
   const userId = (user as any).id;
