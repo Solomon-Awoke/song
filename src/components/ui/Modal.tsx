@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useEffect, useCallback, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface ModalProps {
   open: boolean;
@@ -17,6 +18,7 @@ export default function Modal({
   children,
   className = '',
 }: ModalProps) {
+  const t = useTranslations('UI');
   const [visible, setVisible] = useState(false);
   const [animate, setAnimate] = useState(false);
 
@@ -69,7 +71,7 @@ export default function Modal({
         type="button"
         className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-default"
         onClick={onClose}
-        aria-label="Close modal"
+        aria-label={t("closeModal")}
       />
 
       {/* Modal panel */}
@@ -102,7 +104,7 @@ export default function Modal({
                 'text-text-primary/50 hover:text-gold hover:bg-gold/10',
                 'transition-colors duration-150',
               ].join(' ')}
-              aria-label="Close"
+              aria-label={t("close")}
             >
               <svg
                 width="20"

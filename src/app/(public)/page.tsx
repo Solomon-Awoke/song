@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { headers } from "next/headers";
+import { getTranslations, getLocale } from "next-intl/server";
 import type { SearchableSong } from "@/lib/search";
 import SongCard from "@/components/song/SongCard";
 import CategoryCard from "@/components/song/CategoryCard";
@@ -30,7 +31,8 @@ async function getBaseUrl(): Promise<string> {
 
 // ---------- Hero Section ----------
 
-function HeroSection() {
+async function HeroSection() {
+  const t = await getTranslations("Home");
   return (
     <section className="px-4 pb-8 pt-20 text-center sm:pt-28">
       {/* Ethiopian cross decorative element */}
@@ -40,11 +42,11 @@ function HeroSection() {
       />
 
       <h1 className="text-3xl font-bold leading-tight text-gold sm:text-4xl md:text-5xl lg:text-6xl">
-        የኢትዮጵያ ኦርቶዶክስ ተዋህዶ ቤተ ክርስቲያን መዝሙራት
+        {t("heroTitle")}
       </h1>
 
       <p className="mx-auto mt-4 max-w-2xl text-base text-gold-light/80 sm:text-lg md:text-xl">
-        የምስጋና፣ የውዳሴና የጸሎት መዝሙራት ስብስብ
+        {t("heroSubtitle")}
       </p>
     </section>
   );
@@ -53,6 +55,8 @@ function HeroSection() {
 // ---------- Categories Grid ----------
 
 async function CategoriesGrid() {
+  const t = await getTranslations("Home");
+  const locale = await getLocale();
   const baseUrl = await getBaseUrl();
   let categories: CategoryItem[] = [];
 
@@ -75,15 +79,15 @@ async function CategoriesGrid() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12">
       <h2 className="mb-8 text-center text-2xl font-bold text-gold">
-        የመዝሙር ዘርፎች
+        {t("categoriesHeading")}
       </h2>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {display.map((cat) => (
           <CategoryCard
             key={cat._id}
-            nameAm={cat.nameAm}
-            nameEn={cat.nameEn}
+            nameAm={locale === "en" && cat.nameEn ? cat.nameEn : cat.nameAm}
+            nameEn={locale === "en" && cat.nameEn ? cat.nameAm : cat.nameEn}
             slug={cat.slug}
             icon={cat.icon}
           />
@@ -93,11 +97,12 @@ async function CategoriesGrid() {
   );
 }
 
-function CategoriesFallback() {
+async function CategoriesFallback() {
+  const t = await getTranslations("Home");
   return (
     <section className="mx-auto max-w-7xl px-4 py-12">
       <h2 className="mb-8 text-center text-2xl font-bold text-gold">
-        የመዝሙር ዘርፎች
+        {t("categoriesHeading")}
       </h2>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
@@ -118,6 +123,7 @@ function CategoriesFallback() {
 // ---------- Recent Songs ----------
 
 async function RecentSongs() {
+  const t = await getTranslations("Home");
   const baseUrl = await getBaseUrl();
   let songs: SearchableSong[] = [];
 
@@ -141,7 +147,7 @@ async function RecentSongs() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12">
       <h2 className="mb-8 text-center text-2xl font-bold text-gold">
-        የቅርብ ጊዜ መዝሙራት
+        {t("recentHeading")}
       </h2>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -153,11 +159,12 @@ async function RecentSongs() {
   );
 }
 
-function RecentSongsFallback() {
+async function RecentSongsFallback() {
+  const t = await getTranslations("Home");
   return (
     <section className="mx-auto max-w-7xl px-4 py-12">
       <h2 className="mb-8 text-center text-2xl font-bold text-gold">
-        የቅርብ ጊዜ መዝሙራት
+        {t("recentHeading")}
       </h2>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (

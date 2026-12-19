@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { useSearch } from "@/hooks/useSearch";
 import SongCard from "@/components/song/SongCard";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -13,6 +14,7 @@ interface SearchClientProps {
 export default function SearchClient({ songs }: SearchClientProps) {
   const { query, results, isSearching, hasSearched, setQuery, clearSearch } =
     useSearch(songs);
+  const t = useTranslations("SearchPage");
 
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -81,9 +83,9 @@ export default function SearchClient({ songs }: SearchClientProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="መዝሙር ፈልግ..."
+          placeholder={t("placeholder")}
           className="w-full rounded-lg border border-gold/30 bg-bg-mid p-4 pr-12 text-lg text-text-primary placeholder:text-text-primary/40 transition-colors focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold/40"
-          aria-label="Search songs"
+          aria-label={t("inputLabel")}
           autoComplete="off"
           spellCheck={false}
         />
@@ -94,7 +96,7 @@ export default function SearchClient({ songs }: SearchClientProps) {
             type="button"
             onClick={clearSearch}
             className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-text-primary/40 transition-colors hover:text-text-primary/80"
-            aria-label="Clear search"
+            aria-label={t("clear")}
           >
             <svg
               width="20"
@@ -118,20 +120,20 @@ export default function SearchClient({ songs }: SearchClientProps) {
       {isSearching && (
         <div className="flex items-center justify-center gap-2 py-4 text-text-primary/50">
           <LoadingSpinner variant="small" />
-          <span className="text-sm">Searching...</span>
+          <span className="text-sm">{t("searching")}</span>
         </div>
       )}
 
       {/* Results count */}
       {showResults && (
         <p className="text-sm text-text-primary/50">
-          {results.length} {results.length === 1 ? "result" : "results"} found
+          {t("resultsCount", { count: results.length })}
         </p>
       )}
 
       {/* Results list */}
       {showResults && (
-        <div ref={resultsRef} className="space-y-3" role="listbox" aria-label="Search results">
+        <div ref={resultsRef} className="space-y-3" role="listbox" aria-label={t("resultsLabel")}>
           {results.map((song, index) => (
             <div
               key={song._id}
@@ -169,13 +171,10 @@ export default function SearchClient({ songs }: SearchClientProps) {
             <path d="m21 21-4.35-4.35" />
           </svg>
           <p className="mb-1 text-lg font-medium text-text-primary/60">
-            ምንም ውጤት አልተገኘም
-          </p>
-          <p className="text-sm text-text-primary/40">
-            No results found
+            {t("noResults")}
           </p>
           <p className="mt-4 text-xs text-text-primary/30">
-            Try searching by song title, lyrics, or keywords
+            {t("noResultsHint")}
           </p>
         </div>
       )}
@@ -199,7 +198,9 @@ export default function SearchClient({ songs }: SearchClientProps) {
             <path d="m21 21-4.35-4.35" />
           </svg>
           <p className="text-sm text-text-primary/40">
-            Type to search {songs.length > 0 ? `${songs.length} songs` : "songs"}
+            {songs.length > 0
+              ? t("idleWithCount", { count: songs.length })
+              : t("idle")}
           </p>
         </div>
       )}

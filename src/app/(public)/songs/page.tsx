@@ -1,5 +1,7 @@
 import { headers } from "next/headers";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import type { SearchableSong } from "@/lib/search";
 import SongCard from "@/components/song/SongCard";
 
@@ -62,6 +64,8 @@ function FilterChips({
   categories: CategoryItem[];
   activeCategory: string;
 }) {
+  const t = useTranslations("SongsPage");
+  const locale = useLocale();
   return (
     <div className="mb-8 flex flex-wrap gap-2">
       {/* "All" button — clears category filter */}
@@ -74,7 +78,7 @@ function FilterChips({
             : "bg-bg-mid text-text-primary/70 hover:bg-bg-accent hover:text-gold",
         ].join(" ")}
       >
-        All
+        {t("all")}
       </Link>
 
       {/* Category filter chips */}
@@ -91,7 +95,7 @@ function FilterChips({
                 : "bg-bg-mid text-text-primary/70 hover:bg-bg-accent hover:text-gold",
             ].join(" ")}
           >
-            {cat.nameAm}
+            {locale === "en" ? cat.nameEn || cat.nameAm : cat.nameAm}
           </Link>
         );
       })}
@@ -114,24 +118,25 @@ function SongGrid({ songs }: { songs: SearchableSong[] }) {
 // ---------- Empty State ----------
 
 function EmptyState({ activeCategory }: { activeCategory: string }) {
+  const t = useTranslations("SongsPage");
   return (
     <div className="py-24 text-center">
       <div
         className="ethiopian-cross mb-4 text-3xl text-gold/40"
         aria-hidden="true"
       />
-      <p className="text-lg text-text-primary/50">ምንም መዝሙር አልተገኘም</p>
+      <p className="text-lg text-text-primary/50">{t("emptyTitle")}</p>
       <p className="mt-1 text-sm text-text-primary/30">
         {activeCategory
-          ? "No songs found in this category"
-          : "No songs available yet"}
+          ? t("emptyInCategory")
+          : t("emptyNoSongs")}
       </p>
       {activeCategory && (
         <Link
           href="/songs"
           className="mt-6 inline-block rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
         >
-          Clear filter
+          {t("clearFilter")}
         </Link>
       )}
     </div>
@@ -147,6 +152,7 @@ function Pagination({
   pagination: PaginationInfo;
   activeCategory: string;
 }) {
+  const t = useTranslations("SongsPage");
   const { page, totalPages } = pagination;
 
   if (totalPages <= 1) return null;
@@ -164,7 +170,7 @@ function Pagination({
   return (
     <nav
       className="mt-12 flex items-center justify-center gap-4"
-      aria-label="Song list pagination"
+      aria-label={t("paginationLabel")}
     >
       <Link
         href={`/songs?${prevParams}`}
@@ -177,11 +183,11 @@ function Pagination({
         aria-disabled={page <= 1}
         tabIndex={page <= 1 ? -1 : undefined}
       >
-        ← Previous
+        ← {t("previous")}
       </Link>
 
       <span className="text-sm text-text-primary/50">
-        Page {page} of {totalPages}
+        {t("pageOf", { page, totalPages })}
       </span>
 
       <Link
@@ -195,7 +201,7 @@ function Pagination({
         aria-disabled={page >= totalPages}
         tabIndex={page >= totalPages ? -1 : undefined}
       >
-        Next →
+        {t("next")} →
       </Link>
     </nav>
   );
@@ -211,6 +217,7 @@ export default async function SongsPage({ searchParams }: PageProps) {
   const page = Math.max(1, parseInt(params.page ?? "1", 10));
 
   const baseUrl = await getBaseUrl();
+  const t = await getTranslations("SongsPage");
 
   // Fetch categories for filter chips
   let categories: CategoryItem[] = [];
@@ -250,15 +257,14 @@ export default async function SongsPage({ searchParams }: PageProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
-      <h1 className="mb-2 text-3xl font-bold text-gold">የመዝሙራት ዝርዝር</h1>
-      <p className="mb-8 text-sm text-text-primary/50">Browse Songs</p>
+      <h1 className="mb-8 text-3xl font-bold text-gold">{t("title")}</h1>
 
       <FilterChips categories={categories} activeCategory={activeCategory} />
 
       {songs.length > 0 ? (
         <>
           <p className="mb-4 text-sm text-text-primary/40">
-            {pagination.total} song{pagination.total !== 1 ? "s" : ""} found
+            {t("songsFound", { count: pagination.total })}
           </p>
           <SongGrid songs={songs} />
         </>

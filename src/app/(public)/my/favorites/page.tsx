@@ -3,26 +3,28 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { SearchableSong } from "@/lib/search";
 import SongCard from "@/components/song/SongCard";
 
 // ---------- Empty State ----------
 
 function EmptyState() {
+  const t = useTranslations("Favorites");
   return (
     <div className="py-24 text-center">
       <div className="mb-4 text-4xl text-gold/40" aria-hidden="true">
         ✠
       </div>
-      <p className="text-lg text-text-primary/50">ምንም የተወደደ መዝሙር የለም</p>
+      <p className="text-lg text-text-primary/50">{t("emptyTitle")}</p>
       <p className="mt-1 text-sm text-text-primary/30">
-        No favorites yet. Browse songs and ❤️ to save.
+        {t("emptyHint")}
       </p>
       <Link
         href="/songs"
         className="mt-6 inline-block rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
       >
-        Browse Songs
+        {t("browseSongs")}
       </Link>
     </div>
   );
@@ -56,6 +58,7 @@ export default function FavoritesPage() {
   const { data: session, status } = useSession();
   const [songs, setSongs] = useState<SearchableSong[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const t = useTranslations("Favorites");
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -84,12 +87,12 @@ export default function FavoritesPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <div className="text-center">
-          <p className="mb-4 text-lg text-text-primary/50">Please log in to view your favorites.</p>
+          <p className="mb-4 text-lg text-text-primary/50">{t("loginRequired")}</p>
           <Link
             href="/login"
             className="inline-block rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
           >
-            Log In
+            {t("logIn")}
           </Link>
         </div>
       </div>
@@ -98,13 +101,13 @@ export default function FavoritesPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
-      <h1 className="mb-2 text-3xl font-bold text-gold">የተወደዱ መዝሙራት</h1>
-      <p className="mb-8 text-sm text-text-primary/50">My Favorites</p>
+      <h1 className="mb-2 text-3xl font-bold text-gold">{t("title")}</h1>
+      <p className="mb-8 text-sm text-text-primary/50">{t("subtitle")}</p>
 
       {songs.length > 0 ? (
         <>
           <p className="mb-4 text-sm text-text-primary/40">
-            {songs.length} song{songs.length !== 1 ? "s" : ""} saved
+            {t("savedCount", { count: songs.length })}
           </p>
           <SongGrid songs={songs} />
         </>

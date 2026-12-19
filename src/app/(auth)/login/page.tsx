@@ -11,6 +11,7 @@ import { Suspense } from "react";
 
 function LoginForm() {
   const t = useTranslations("Auth");
+  const tp = useTranslations("AuthPages");
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
@@ -30,13 +31,13 @@ function LoginForm() {
     const errors: { email?: string; password?: string } = {};
 
     if (!email) {
-      errors.email = "Email is required";
+      errors.email = tp("emailRequired");
     } else if (!/\S+@\S+\.\S+/.test(email)) {
-      errors.email = "Invalid email format";
+      errors.email = tp("invalidEmail");
     }
 
     if (!password) {
-      errors.password = "Password is required";
+      errors.password = tp("passwordRequired");
     }
 
     setFieldErrors(errors);
@@ -59,13 +60,13 @@ function LoginForm() {
       });
 
       if (result?.error) {
-        setError(t("loginError"));
+        setError(tp("loginError"));
       } else {
         router.push(callbackUrl);
         router.refresh();
       }
     } catch {
-      setError(t("loginError"));
+      setError(tp("loginError"));
     } finally {
       setLoading(false);
     }
@@ -79,7 +80,7 @@ function LoginForm() {
           <div className="mb-2 text-4xl">✠</div>
           <h1 className="text-2xl font-bold text-gold">{t("login")}</h1>
           <p className="mt-1 text-sm text-text-primary/60">
-            Welcome back to Ethiopian Spiritual Songs
+            {tp("loginSubtitle")}
           </p>
         </div>
 
@@ -93,7 +94,7 @@ function LoginForm() {
         {/* Success message for Google registration */}
         {searchParams.get("registered") === "google" && (
           <div className="mb-4 rounded-lg bg-success/10 px-4 py-3 text-sm text-success">
-            ✅ Account created with Google! You can now sign in.
+            ✅ {tp("googleAccountCreated")}
           </div>
         )}
 
@@ -125,7 +126,7 @@ function LoginForm() {
                     ? "border-red-accent focus:border-red-accent focus:ring-red-accent"
                     : "border-gold/20 focus:border-gold focus:ring-gold"
                 }`}
-                placeholder="user@example.com"
+                placeholder={tp("emailPlaceholder")}
               />
             </div>
             {fieldErrors.email && (
@@ -169,7 +170,7 @@ function LoginForm() {
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gold/60 transition-colors hover:text-gold"
                 tabIndex={-1}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? tp("hidePassword") : tp("showPassword")}
               >
                 {showPassword ? (
                   <FiEyeOff className="h-4 w-4" />
@@ -194,13 +195,13 @@ function LoginForm() {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="h-4 w-4 rounded border-gold/40 bg-bg-deep text-gold focus:ring-gold/40"
               />
-              <span className="text-sm text-text-primary/70">Remember me</span>
+              <span className="text-sm text-text-primary/70">{tp("rememberMe")}</span>
             </label>
             <Link
               href="/forgot-password"
               className="text-sm font-medium text-gold transition-colors hover:text-gold-light"
             >
-              Forgot Password?
+              {tp("forgotPasswordLink")}
             </Link>
           </div>
 
@@ -224,7 +225,7 @@ function LoginForm() {
         {/* Divider */}
         <div className="my-6 flex items-center gap-3">
           <div className="h-px flex-1 bg-gold/20" />
-          <span className="text-xs text-gold/60">OR</span>
+          <span className="text-xs text-gold/60">{tp("or")}</span>
           <div className="h-px flex-1 bg-gold/20" />
         </div>
 
@@ -239,7 +240,7 @@ function LoginForm() {
 
         {/* Register link */}
         <p className="mt-6 text-center text-sm text-text-primary">
-          {t("noAccount")}{" "}
+          {tp("noAccount")}{" "}
           <Link
             href="/register"
             className="font-semibold text-gold transition-colors hover:text-gold-light"

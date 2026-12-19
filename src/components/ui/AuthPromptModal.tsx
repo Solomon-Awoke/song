@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 interface AuthPromptModalProps {
   isOpen: boolean;
@@ -9,15 +10,12 @@ interface AuthPromptModalProps {
   action: "favorite" | "playlist" | "share" | "pdf" | "general";
 }
 
-const ACTION_MESSAGES: Record<
-  AuthPromptModalProps["action"],
-  { emoji: string; message: string }
-> = {
-  favorite: { emoji: "❤️", message: "Sign in to save songs to your favorites" },
-  playlist: { emoji: "📋", message: "Sign in to create and manage playlists" },
-  share: { emoji: "🔗", message: "Sign in to share songs with friends" },
-  pdf: { emoji: "📄", message: "Sign in to download PDFs" },
-  general: { emoji: "🔐", message: "Sign in to access this feature" },
+const ACTION_EMOJI: Record<AuthPromptModalProps["action"], string> = {
+  favorite: "❤️",
+  playlist: "📋",
+  share: "🔗",
+  pdf: "📄",
+  general: "🔐",
 };
 
 export default function AuthPromptModal({
@@ -28,7 +26,9 @@ export default function AuthPromptModal({
   const [visible, setVisible] = useState(false);
   const [animate, setAnimate] = useState(false);
 
-  const { emoji, message } = ACTION_MESSAGES[action];
+  const t = useTranslations("AuthPrompt");
+  const emoji = ACTION_EMOJI[action];
+  const message = t(action);
 
   useEffect(() => {
     if (isOpen) {
@@ -78,7 +78,7 @@ export default function AuthPromptModal({
         type="button"
         className="absolute inset-0 cursor-default bg-black/70 backdrop-blur-sm"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={t("close")}
       />
 
       {/* Modal Panel */}
@@ -92,7 +92,7 @@ export default function AuthPromptModal({
         ].join(" ")}
         role="dialog"
         aria-modal="true"
-        aria-label="Authentication required"
+        aria-label={t("dialogLabel")}
       >
         {/* Decorative top bar */}
         <div className="h-1 w-full bg-gradient-to-r from-transparent via-gold to-transparent" />
@@ -106,7 +106,7 @@ export default function AuthPromptModal({
             "text-text-primary/40 hover:text-gold hover:bg-gold/10",
             "transition-colors duration-150",
           ].join(" ")}
-          aria-label="Close"
+          aria-label={t("close")}
         >
           <svg
             width="18"
@@ -149,7 +149,7 @@ export default function AuthPromptModal({
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
             ].join(" ")}
           >
-            Sign In
+            {t("signIn")}
           </Link>
 
           {/* Register Button */}
@@ -162,7 +162,7 @@ export default function AuthPromptModal({
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
             ].join(" ")}
           >
-            Register
+            {t("register")}
           </Link>
 
           {/* Maybe Later */}
@@ -176,7 +176,7 @@ export default function AuthPromptModal({
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
             ].join(" ")}
           >
-            Maybe later
+            {t("maybeLater")}
           </button>
         </div>
       </div>

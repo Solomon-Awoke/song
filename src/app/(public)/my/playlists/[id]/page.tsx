@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { FiArrowLeft, FiMusic } from "react-icons/fi";
+import { useTranslations } from "next-intl";
 import SongCard from "@/components/song/SongCard";
 import type { SearchableSong } from "@/lib/search";
 import RemoveSongSection from "./RemoveSongSection";
@@ -24,20 +25,21 @@ interface PlaylistDetail {
 // ---------- Empty State ----------
 
 function EmptyPlaylist({ playlistName }: { playlistName: string }) {
+  const t = useTranslations("Playlists");
   return (
     <div className="py-24 text-center">
       <div className="mb-4 text-4xl text-gold/40" aria-hidden="true">
         ✠
       </div>
-      <p className="text-lg text-text-primary/50">ዝርዝሩ ባዶ ነው</p>
+      <p className="text-lg text-text-primary/50">{t("detailEmptyTitle")}</p>
       <p className="mt-1 text-sm text-text-primary/30">
-        &ldquo;{playlistName}&rdquo; has no songs yet.
+        {t("detailEmptyHint", { name: playlistName })}
       </p>
       <Link
         href="/songs"
         className="mt-6 inline-block rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
       >
-        Browse Songs
+        {t("browseSongs")}
       </Link>
     </div>
   );
@@ -61,6 +63,7 @@ export default function PlaylistDetailPage() {
   const [playlist, setPlaylist] = useState<PlaylistDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const t = useTranslations("Playlists");
 
   useEffect(() => {
     let cancelled = false;
@@ -99,12 +102,12 @@ export default function PlaylistDetailPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <div className="text-center">
-          <p className="mb-4 text-lg text-text-primary/50">Please log in to view your playlists.</p>
+          <p className="mb-4 text-lg text-text-primary/50">{t("loginRequired")}</p>
           <Link
             href="/login"
             className="inline-block rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
           >
-            Log In
+            {t("logIn")}
           </Link>
         </div>
       </div>
@@ -115,12 +118,12 @@ export default function PlaylistDetailPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <div className="text-center">
-          <p className="mb-4 text-lg text-text-primary/50">Playlist not found.</p>
+          <p className="mb-4 text-lg text-text-primary/50">{t("notFound")}</p>
           <Link
             href="/my/playlists"
             className="inline-block rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
           >
-            Back to Playlists
+            {t("backToPlaylists")}
           </Link>
         </div>
       </div>
@@ -137,7 +140,7 @@ export default function PlaylistDetailPage() {
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-text-primary/50 transition-colors hover:text-gold"
       >
         <FiArrowLeft size="16" aria-hidden="true" />
-        Back to Playlists
+        {t("backToPlaylists")}
       </Link>
 
       {/* Header */}
@@ -149,7 +152,7 @@ export default function PlaylistDetailPage() {
         <div className="mt-3 flex items-center gap-2 text-xs text-text-primary/40">
           <FiMusic size="14" aria-hidden="true" />
           <span>
-            {songs.length} song{songs.length !== 1 ? "s" : ""}
+            {t("songCount", { count: songs.length })}
           </span>
         </div>
       </div>

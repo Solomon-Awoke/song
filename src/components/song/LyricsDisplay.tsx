@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
 import {
   FiHeart,
@@ -57,6 +58,10 @@ export default function LyricsDisplay({
   const speedBtnRef = useRef<HTMLButtonElement | null>(null);
   const { data: session } = useSession();
   const isLoggedIn = !!session?.user;
+  const t = useTranslations("Lyrics");
+  const locale = useLocale();
+  const primaryTitle = locale === "en" && titleEn ? titleEn : titleAm;
+  const secondaryTitle = locale === "en" && titleEn ? titleAm : titleEn;
 
   // ---------- Favorite state ----------
   const [isFavorited, setIsFavorited] = useState(false);
@@ -205,7 +210,7 @@ export default function LyricsDisplay({
         body: JSON.stringify({ songId }),
       });
       if (res.ok) {
-        setPlaylistSuccess("Added to playlist ✓");
+        setPlaylistSuccess(t("addedToPlaylist"));
         setTimeout(() => setPlaylistSuccess(null), 3000);
       }
     } catch {
@@ -290,11 +295,11 @@ export default function LyricsDisplay({
           ✠
         </div>
         <h1 className="font-sans text-2xl font-bold tracking-wide text-gold sm:text-3xl">
-          {titleAm}
+          {primaryTitle}
         </h1>
-        {titleEn && (
+        {secondaryTitle && (
           <p className="font-serif mt-1.5 text-base italic text-text-primary/60">
-            {titleEn}
+            {secondaryTitle}
           </p>
         )}
         <div className="mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
@@ -334,23 +339,23 @@ export default function LyricsDisplay({
           className={`inline-flex items-center gap-1.5 rounded-lg border border-gold/20 bg-bg-mid/50 px-3.5 py-2 text-xs font-medium transition-all duration-150 hover:border-red-accent/50 hover:text-red-accent ${
             isFavorited ? "text-red-accent" : "text-text-primary/70"
           }`}
-          aria-label="Favorite"
+          aria-label={t("favorite")}
         >
           {isFavorited ? (
             <FiHeart size="16" aria-hidden="true" className="fill-current" />
           ) : (
             <FiHeart size="16" aria-hidden="true" />
           )}
-          <span className="hidden sm:inline">Favorite</span>
+          <span className="hidden sm:inline">{t("favorite")}</span>
         </button>
         <button
           type="button"
           onClick={handleShare}
           className="inline-flex items-center gap-1.5 rounded-lg border border-gold/20 bg-bg-mid/50 px-3.5 py-2 text-xs font-medium text-text-primary/70 transition-all duration-150 hover:border-gold/50 hover:text-gold"
-          aria-label="Share"
+          aria-label={t("share")}
         >
           <FiShare2 size="16" aria-hidden="true" />
-          <span className="hidden sm:inline">{copied ? "Copied!" : "Share"}</span>
+          <span className="hidden sm:inline">{copied ? t("copied") : t("share")}</span>
         </button>
         <button
           type="button"
@@ -360,7 +365,7 @@ export default function LyricsDisplay({
             }
           }}
           className="inline-flex items-center gap-1.5 rounded-lg border border-gold/20 bg-bg-mid/50 px-3.5 py-2 text-xs font-medium text-text-primary/70 transition-all duration-150 hover:border-gold/50 hover:text-gold"
-          aria-label="Download PDF"
+          aria-label={t("downloadPdf")}
         >
           <FiFileText size="16" aria-hidden="true" />
           <span className="hidden sm:inline">PDF</span>
@@ -369,10 +374,10 @@ export default function LyricsDisplay({
           type="button"
           onClick={handleOpenPlaylist}
           className="inline-flex items-center gap-1.5 rounded-lg border border-gold/20 bg-bg-mid/50 px-3.5 py-2 text-xs font-medium text-text-primary/70 transition-all duration-150 hover:border-gold/50 hover:text-gold"
-          aria-label="Add to playlist"
+          aria-label={t("addToPlaylist")}
         >
           <FiPlus size="16" aria-hidden="true" />
-          <span className="hidden sm:inline">Playlist</span>
+          <span className="hidden sm:inline">{t("playlist")}</span>
         </button>
       </div>
 
@@ -399,7 +404,7 @@ export default function LyricsDisplay({
               <LyricsColumn
                 lines={enLines}
                 lang="en"
-                title={titleEn || "English"}
+                title={titleEn || t("englishHeading")}
               />
             ) : (
               <div className="flex h-full items-center justify-center">
@@ -407,9 +412,9 @@ export default function LyricsDisplay({
                   <span className="block text-2xl" aria-hidden="true">
                     ✠
                   </span>
-                  English translation
+                  {t("translationComingSoonLine1")}
                   <br />
-                  coming soon
+                  {t("translationComingSoonLine2")}
                 </p>
               </div>
             )}
@@ -424,7 +429,7 @@ export default function LyricsDisplay({
             <LyricsColumn
               lines={enLines}
               lang="en"
-              title={titleEn || "English"}
+              title={titleEn || t("englishHeading")}
             />
           ) : (
             <div className="flex items-center justify-center py-16">
@@ -432,9 +437,9 @@ export default function LyricsDisplay({
                 <span className="block text-2xl" aria-hidden="true">
                   ✠
                 </span>
-                English translation
+                {t("translationComingSoonLine1")}
                 <br />
-                coming soon
+                {t("translationComingSoonLine2")}
               </p>
             </div>
           )}
@@ -470,7 +475,7 @@ export default function LyricsDisplay({
             type="button"
             onClick={() => setShowSpeedMenu((p) => !p)}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-gold/20 bg-bg-mid/90 text-xs font-bold text-gold shadow-lg backdrop-blur-sm transition-all duration-150 hover:border-gold/50 hover:bg-bg-mid"
-            aria-label="Scroll speed"
+            aria-label={t("scrollSpeed")}
           >
             {speed}×
           </button>
@@ -483,7 +488,7 @@ export default function LyricsDisplay({
                 ? "bg-gold text-bg-deep shadow-gold/30 ring-2 ring-gold/50"
                 : "border border-gold/30 bg-bg-mid/90 text-gold hover:border-gold/60 hover:bg-bg-mid"
             }`}
-            aria-label={isScrolling ? "Pause auto-scroll" : "Start auto-scroll"}
+            aria-label={isScrolling ? t("pauseAutoScroll") : t("startAutoScroll")}
           >
             {isScrolling ? (
               <FiPause size="22" aria-hidden="true" />
@@ -497,7 +502,7 @@ export default function LyricsDisplay({
         {isScrolling && (
           <div className="flex items-center gap-1.5 rounded-full border border-gold/20 bg-bg-deep/80 px-3 py-1 text-xs text-gold-light backdrop-blur-sm">
             <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />
-            Scrolling
+            {t("scrolling")}
           </div>
         )}
       </div>
@@ -508,12 +513,12 @@ export default function LyricsDisplay({
           <div className="w-full max-w-md rounded-xl border border-gold/20 bg-bg-deep p-6 shadow-2xl">
             {/* Header */}
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gold">Add to Playlist</h3>
+              <h3 className="text-lg font-bold text-gold">{t("addToPlaylistTitle")}</h3>
               <button
                 type="button"
                 onClick={() => setShowPlaylistModal(false)}
                 className="text-text-primary/50 hover:text-text-primary transition-colors"
-                aria-label="Close"
+                aria-label={t("close")}
               >
                 ✕
               </button>
@@ -529,7 +534,7 @@ export default function LyricsDisplay({
             {/* Empty state */}
             {!loadingPlaylists && playlists.length === 0 && (
               <p className="py-6 text-center text-sm text-text-primary/50">
-                No playlists yet. Create one below.
+                {t("noPlaylists")}
               </p>
             )}
 
@@ -552,7 +557,7 @@ export default function LyricsDisplay({
                       <span>{pl.name}</span>
                       {pl.description && (
                         <span className="ml-auto text-xs text-text-primary/40">
-                          {pl.songs?.length || 0} songs
+                          {t("songCount", { count: pl.songs?.length || 0 })}
                         </span>
                       )}
                     </button>
@@ -573,7 +578,7 @@ export default function LyricsDisplay({
                       onKeyDown={(e) => {
                         if (e.key === "Enter") void handleCreatePlaylist();
                       }}
-                      placeholder="Playlist name..."
+                      placeholder={t("playlistNamePlaceholder")}
                       className="flex-1 rounded-lg border border-gold/20 bg-bg-mid/50 px-3 py-2 text-sm text-text-primary outline-none focus:border-gold/50"
                       autoFocus
                     />
@@ -583,7 +588,7 @@ export default function LyricsDisplay({
                       disabled={!newPlaylistName.trim()}
                       className="rounded-lg bg-gold px-3 py-2 text-sm font-medium text-bg-deep transition-opacity hover:opacity-90 disabled:opacity-50"
                     >
-                      Create
+                      {t("create")}
                     </button>
                   </div>
                 ) : (
@@ -593,7 +598,7 @@ export default function LyricsDisplay({
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-gold/70 transition-colors hover:bg-gold/5 hover:text-gold"
                   >
                     <FiPlus size="16" />
-                    Create New Playlist
+                    {t("createNewPlaylist")}
                   </button>
                 )}
               </div>
