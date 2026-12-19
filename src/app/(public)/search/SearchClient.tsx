@@ -19,9 +19,12 @@ export default function SearchClient({ songs }: SearchClientProps) {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   // Reset highlighted index when results change
-  useEffect(() => {
+  // Reset the highlight when results change (during render, not in an effect)
+  const [prevResults, setPrevResults] = useState(results);
+  if (prevResults !== results) {
+    setPrevResults(results);
     setHighlightedIndex(-1);
-  }, [results]);
+  }
 
   // Scroll highlighted card into view
   useEffect(() => {

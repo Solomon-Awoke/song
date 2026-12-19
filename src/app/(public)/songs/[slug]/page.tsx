@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import Link from "next/link";
 import LyricsDisplay from "@/components/song/LyricsDisplay";
 import ShareButton from "@/components/song/ShareButton";
 import ToastProvider from "@/components/ui/Toast";
@@ -145,12 +146,12 @@ function SongNotFound() {
         The song you&apos;re looking for might have been removed, renamed, or
         does not exist. / የሚፈልጉት መዝሙር ተወግዶ፣ ተሰይሞ ወይም የለም ሊሆን ይችላል።
       </p>
-      <a
+      <Link
         href="/"
         className="mt-8 inline-flex items-center gap-2 rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-all duration-150 hover:bg-gold/10 hover:border-gold/50"
       >
         ← Back to Home
-      </a>
+      </Link>
     </div>
   );
 }
