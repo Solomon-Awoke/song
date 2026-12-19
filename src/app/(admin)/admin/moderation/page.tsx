@@ -37,7 +37,7 @@ export default function ModerationPage() {
     setError(null);
 
     try {
-      const res = await fetch("/api/songs?includeUnapproved=true&limit=50");
+      const res = await fetch("/api/songs?includeUnapproved=true&status=pending&limit=50");
       if (!res.ok) throw new Error("Failed to fetch songs");
 
       const data = await res.json();

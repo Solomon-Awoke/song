@@ -1,10 +1,14 @@
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
 import { Suspense } from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import LyricsDisplay from "@/components/song/LyricsDisplay";
 import ShareButton from "@/components/song/ShareButton";
+import ReportButton from "@/components/song/ReportButton";
 import ToastProvider from "@/components/ui/Toast";
+import { getSongBySlug } from "@/lib/queries";
 
 // ---------- Types ----------
 
@@ -25,26 +29,11 @@ interface SongData {
 
 // ---------- Helpers ----------
 
-async function getBaseUrl(): Promise<string> {
-  try {
-    const headersList = await headers();
-    const host = headersList.get("host") ?? "localhost:3000";
-    const protocol = headersList.get("x-forwarded-proto") ?? "http";
-    return `${protocol}://${host}`;
-  } catch {
-    return "http://localhost:3000";
-  }
-}
-
 async function fetchSong(slug: string): Promise<SongData | null> {
   try {
-    const baseUrl = await getBaseUrl();
-    const res = await fetch(`${baseUrl}/api/songs/${slug}`, {
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as SongData;
-  } catch {
+    return await getSongBySlug<SongData>(slug);
+  } catch (error) {
+    console.error("Failed to load song", error);
     return null;
   }
 }
@@ -56,14 +45,18 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const song = await fetchSong(slug);
+  const t = await getTranslations("SongDetail");
 
   if (!song) {
     return {
-      title: "Song Not Found — መዝሙር አልተገኘም",
-      description:
-        "The requested song could not be found. / የተጠየቀው መዝሙር አልተገኘም።",
+      title: t("notFoundMetaTitle"),
+      description: t("notFoundMetaDescription"),
     };
   }
+
+  const locale = await getLocale();
+  const displayTitle =
+    locale === "en" ? song.titleEn || song.titleAm : song.titleAm;
 
   const description =
     song.lyricsAm
@@ -74,24 +67,25 @@ export async function generateMetadata({
       .join(" • ")
       .slice(0, 100) ?? "";
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const songUrl = `${baseUrl}/songs/${slug}`;
+  const songUrl = `/songs/${slug}`;
 
   const openGraph = {
-    title: song.titleAm,
+    title: displayTitle,
     description,
     url: songUrl,
-    siteName: "የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን መንፈሳዊ መዝሙራት",
+    siteName: t("siteName"),
     type: "music.song" as const,
+    images: ["/opengraph-image"],
   };
 
   return {
-    title: song.titleAm,
+    title: displayTitle,
     description,
     openGraph,
     twitter: {
-      card: "summary",
-      title: song.titleAm,
+      card: "summary_large_image",
+      images: ["/opengraph-image"],
+      title: displayTitle,
       description,
     },
     alternates: {
@@ -130,27 +124,24 @@ function SongLoading() {
 // ---------- Not Found ----------
 
 function SongNotFound() {
+  const t = useTranslations("SongDetail");
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
       <div className="mb-4 text-4xl text-gold/40" aria-hidden="true">
         ✠
       </div>
       <h1 className="font-sans mb-3 text-2xl font-bold text-gold">
-        መዝሙር አልተገኘም
+        {t("notFoundTitle")}
       </h1>
-      <p className="font-serif mb-2 text-lg italic text-text-primary/60">
-        Song not found
-      </p>
       <p className="max-w-md text-sm leading-relaxed text-text-primary/40">
-        The song you&apos;re looking for might have been removed, renamed, or
-        does not exist. / የሚፈልጉት መዝሙር ተወግዶ፣ ተሰይሞ ወይም የለም ሊሆን ይችላል።
+        {t("notFoundMessage")}
       </p>
-      <a
+      <Link
         href="/"
         className="mt-8 inline-flex items-center gap-2 rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-all duration-150 hover:bg-gold/10 hover:border-gold/50"
       >
-        ← Back to Home
-      </a>
+        ← {t("backToHome")}
+      </Link>
     </div>
   );
 }
@@ -196,12 +187,13 @@ function SongJsonLd({
 
 async function SongContent({ slug }: { slug: string }) {
   const song = await fetchSong(slug);
+  const t = await getTranslations("SongDetail");
 
   if (!song) {
     return <SongNotFound />;
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || "https://song-henna.vercel.app";
   const songUrl = `${baseUrl}/songs/${slug}`;
 
   return (
@@ -210,12 +202,23 @@ async function SongContent({ slug }: { slug: string }) {
 
       <ToastProvider>
         <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-end">
-            <ShareButton
-              url={songUrl}
-              titleAm={song.titleAm}
-              titleEn={song.titleEn}
-            />
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-text-primary/80">
+              {song.author && (
+                <>
+                  <span className="text-text-primary/50">{t("singer")}</span>{" "}
+                  <span className="font-medium text-gold-mid">{song.author}</span>
+                </>
+              )}
+            </p>
+            <div className="flex items-center gap-2">
+              <ReportButton slug={song.slug} />
+              <ShareButton
+                url={songUrl}
+                titleAm={song.titleAm}
+                titleEn={song.titleEn}
+              />
+            </div>
           </div>
         </div>
         <LyricsDisplay

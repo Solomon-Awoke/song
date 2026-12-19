@@ -16,6 +16,7 @@ export async function preloadAllSongs(): Promise<SearchableSong[]> {
     lyricsAm: song.lyricsAm,
     lyricsEn: song.lyricsEn || undefined,
     tags: song.tags || [],
+    author: song.author || undefined,
     slug: song.slug,
     category: song.category
       ? {

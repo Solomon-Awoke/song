@@ -6,10 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@auth/mongodb-adapter": "^3.11.2",
+    "@sentry/nextjs": "^11.28.0",
     "bcryptjs": "^3.0.3",
     "fuse.js": "^7.4.2",
     "html2canvas": "^1.4.1",

@@ -2,19 +2,23 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FiHome, FiMusic, FiGrid, FiUsers, FiUpload, FiShield } from 'react-icons/fi';
+import { useTranslations } from 'next-intl';
+import { FiHome, FiMusic, FiGrid, FiUsers, FiUpload, FiShield, FiFlag } from 'react-icons/fi';
 
 const navItems = [
-  { label: 'Dashboard', href: '/admin', icon: FiHome },
-  { label: 'Songs', href: '/admin/songs', icon: FiMusic },
-  { label: 'Categories', href: '/admin/categories', icon: FiGrid },
-  { label: 'Users', href: '/admin/users', icon: FiUsers },
-  { label: 'Import', href: '/admin/import', icon: FiUpload },
-  { label: 'Moderation', href: '/admin/moderation', icon: FiShield },
+  { label: 'dashboard', href: '/admin', icon: FiHome, adminOnly: false },
+  { label: 'songs', href: '/admin/songs', icon: FiMusic, adminOnly: false },
+  { label: 'categories', href: '/admin/categories', icon: FiGrid, adminOnly: true },
+  { label: 'users', href: '/admin/users', icon: FiUsers, adminOnly: true },
+  { label: 'import', href: '/admin/import', icon: FiUpload, adminOnly: true },
+  { label: 'moderation', href: '/admin/moderation', icon: FiShield, adminOnly: false },
+  { label: 'reports', href: '/admin/reports', icon: FiFlag, adminOnly: false },
 ];
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ role }: { role?: string }) {
+  const t = useTranslations('Admin');
   const pathname = usePathname();
+  const items = navItems.filter((item) => !item.adminOnly || role === 'admin');
 
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-60 flex-col border-r border-gold/10 bg-bg-mid">
@@ -27,8 +31,8 @@ export default function AdminSidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin navigation">
-        {navItems.map((item) => {
+      <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label={t('navigation')}>
+        {items.map((item) => {
           const isActive =
             item.href === '/admin'
               ? pathname === '/admin'
@@ -47,7 +51,7 @@ export default function AdminSidebar() {
               ].join(' ')}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
             </Link>
           );
         })}

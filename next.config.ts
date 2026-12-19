@@ -8,9 +8,6 @@ const nextConfig: NextConfig = {
 
   // Vercel deployment optimizations
   output: "standalone",
-  typescript: {
-    ignoreBuildErrors: true,
-  },
 };
 
 export default withNextIntl(nextConfig);

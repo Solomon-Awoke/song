@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 export default function SongsError({
   error,
   reset,
@@ -7,6 +9,7 @@ export default function SongsError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations("SongsPage");
   return (
     <div className="mx-auto max-w-7xl px-4 py-24 text-center">
       <div
@@ -15,16 +18,11 @@ export default function SongsError({
       />
 
       <h2 className="mb-3 text-2xl font-bold text-gold">
-        ስህተት ተከስቷል
+        {t("errorTitle")}
       </h2>
 
-      <p className="mb-2 font-serif text-lg italic text-text-primary/60">
-        Something went wrong
-      </p>
-
       <p className="mx-auto mb-8 max-w-md text-sm leading-relaxed text-text-primary/40">
-        Failed to load songs. This might be a temporary issue — please try
-        again.
+        {t("errorMessage")}
       </p>
 
       <button
@@ -35,7 +33,7 @@ export default function SongsError({
           "transition-all duration-150 hover:bg-gold/10 hover:border-gold/50",
         ].join(" ")}
       >
-        Try again
+        {t("tryAgain")}
       </button>
     </div>
   );

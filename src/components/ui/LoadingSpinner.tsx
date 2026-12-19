@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 interface LoadingSpinnerProps {
   variant?: 'small' | 'medium' | 'full-page';
   className?: string;
@@ -21,6 +23,7 @@ export default function LoadingSpinner({
   variant = 'medium',
   className = '',
 }: LoadingSpinnerProps) {
+  const t = useTranslations('UI');
   return (
     <div className={[wrapperMap[variant], className].filter(Boolean).join(' ')}>
       <span
@@ -29,10 +32,10 @@ export default function LoadingSpinner({
           'animate-spin',
           sizeMap[variant],
         ].join(' ')}
-        aria-label="Loading"
+        aria-label={t("loading")}
         role="status"
       >
-        <span className="sr-only">Loading...</span>
+        <span className="sr-only">{t("loadingEllipsis")}</span>
       </span>
     </div>
   );

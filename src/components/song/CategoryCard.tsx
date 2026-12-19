@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MdMusicNote } from "react-icons/md";
+import { useLocale, useTranslations } from "next-intl";
 
 interface CategoryCardProps {
   nameAm: string;
@@ -15,6 +16,10 @@ export default function CategoryCard({
   slug,
   songCount,
 }: CategoryCardProps) {
+  const t = useTranslations("SongCard");
+  const locale = useLocale();
+  const primaryName = locale === "en" && nameEn ? nameEn : nameAm;
+  const secondaryName = locale === "en" && nameEn ? nameAm : nameEn;
   return (
     <Link
       href={`/songs?category=${slug}`}
@@ -37,14 +42,14 @@ export default function CategoryCard({
             "transition-colors duration-150 group-hover:text-gold",
           ].join(" ")}
         >
-          {nameAm}
+          {primaryName}
         </h3>
-        {nameEn && (
-          <p className="truncate text-sm text-text-primary/50">{nameEn}</p>
+        {secondaryName && (
+          <p className="truncate text-sm text-text-primary/50">{secondaryName}</p>
         )}
         {songCount !== undefined && (
           <span className="mt-0.5 text-xs text-text-primary/40">
-            {songCount} {songCount === 1 ? "song" : "songs"}
+            {t("songCount", { count: songCount })}
           </span>
         )}
       </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@/components/ui/Card";
 import type { SearchableSong } from "@/lib/search";
 
@@ -29,16 +30,37 @@ function highlightText(text: string, query: string): React.ReactNode {
   );
 }
 
+/** First real lyric line: skips blank lines and section labels like "[አዝ]". */
+function firstLyricLine(lyrics: string): string {
+  for (const raw of lyrics.split("\n")) {
+    const line = raw.trim();
+    if (!line || /^\[[^\]]*\]$/.test(line)) continue;
+    return line.replace(/[[\]]/g, "").trim();
+  }
+  return "";
+}
+
 export default function SongCard({
   song,
   highlighted = false,
   onHover,
   highlightedQuery = "",
 }: SongCardProps) {
-  const lyricsPreview = (song.lyricsAm || song.lyricsEn || "").slice(0, 120);
+  const locale = useLocale();
+  const t = useTranslations("SongCard");
+  const isEn = locale === "en";
+  const lyricsPreview = firstLyricLine(
+    (isEn && song.lyricsEn) || song.lyricsAm || song.lyricsEn || "",
+  );
   const categoryName = song.category
-    ? (song.category.nameAm || song.category.nameEn || "")
+    ? (isEn
+        ? song.category.nameEn || song.category.nameAm || ""
+        : song.category.nameAm || song.category.nameEn || "")
     : "";
+  // Main title follows the UI language (falling back to Amharic); the other
+  // language's title is shown as the small secondary title.
+  const primaryTitle = isEn && song.titleEn ? song.titleEn : song.titleAm;
+  const secondaryTitle = isEn && song.titleEn ? song.titleAm : song.titleEn;
 
   return (
     <Link
@@ -58,34 +80,43 @@ export default function SongCard({
           <div className="flex items-start justify-between gap-3">
             <h3 className="text-lg font-bold leading-tight text-gold">
               {highlightedQuery
-                ? highlightText(song.titleAm, highlightedQuery)
-                : song.titleAm}
+                ? highlightText(primaryTitle, highlightedQuery)
+                : primaryTitle}
             </h3>
-            {song.titleEn && (
+            {secondaryTitle && (
               <span className="hidden shrink-0 text-right text-xs italic text-text-primary/50 sm:block">
                 {highlightedQuery
-                  ? highlightText(song.titleEn, highlightedQuery)
-                  : song.titleEn}
+                  ? highlightText(secondaryTitle, highlightedQuery)
+                  : secondaryTitle}
               </span>
             )}
           </div>
 
-          {/* Category badge */}
-          {categoryName && (
-            <span className="w-fit rounded-full bg-gold/10 px-2.5 py-0.5 text-xs font-medium text-gold-mid">
-              {categoryName}
-            </span>
+          {/* Singer and category */}
+          {(song.author || categoryName) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {song.author && (
+                <span className="text-sm text-text-primary/80">
+                  {t("singer")}{" "}
+                  {highlightedQuery
+                    ? highlightText(song.author, highlightedQuery)
+                    : song.author}
+                </span>
+              )}
+              {categoryName && (
+                <span className="w-fit rounded-full bg-gold/10 px-2.5 py-0.5 text-xs font-medium text-gold-mid">
+                  {categoryName}
+                </span>
+              )}
+            </div>
           )}
 
           {/* Lyrics preview */}
           {lyricsPreview && (
-            <p className="line-clamp-2 text-sm leading-relaxed text-text-primary/70">
+            <p className="line-clamp-1 text-sm italic leading-relaxed text-text-primary/70">
               {highlightedQuery
                 ? highlightText(lyricsPreview, highlightedQuery)
                 : lyricsPreview}
-              {(song.lyricsAm || song.lyricsEn || "").length > 120 && (
-                <span className="text-gold/60">…</span>
-              )}
             </p>
           )}
         </div>

@@ -7,6 +7,7 @@ export interface SearchableSong {
   lyricsAm: string;
   lyricsEn?: string;
   tags?: string[];
+  author?: string;
   slug: string;
   category?: {
     _id: string;
@@ -28,6 +29,7 @@ const defaultOptions: IFuseOptions<SearchableSong> = {
     { name: "titleEn", weight: 5 },
     { name: "lyricsAm", weight: 3 },
     { name: "lyricsEn", weight: 3 },
+    { name: "author", weight: 4 },
     { name: "tags", weight: 2 },
   ],
   threshold: 0.4,

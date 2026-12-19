@@ -3,47 +3,59 @@ import dbConnect from "@/lib/db";
 import Song from "@/models/Song";
 import Category from "@/models/Category";
 import { successResponse, errorResponse, paginatedResponse, getAuthUser } from "@/lib/api-helpers";
+import { safeSearchRegex } from "@/lib/regex";
+import { isModerator } from "@/lib/roles";
+import { createSongSchema } from "@/lib/validations";
+import { rateLimit } from "@/lib/rate-limit";
 
-// GET /api/songs — list with filters (public)
+// GET /api/songs — list with filters (public; unapproved only for editors/admins)
 export async function GET(request: NextRequest) {
-  await dbConnect();
-
   const { searchParams } = new URL(request.url);
   const category = searchParams.get("category");
   const search = searchParams.get("search");
-  const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
-  const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "20")));
-  const includeUnapproved = searchParams.get("includeUnapproved") === "true";
+  const page = Math.max(1, parseInt(searchParams.get("page") || "1") || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "20") || 20));
 
-  const query: any = {};
-
-  // Filter by category slug: lookup category by slug first
-  if (category) {
-    const cat = await Category.findOne({ slug: category });
-    if (cat) query.category = cat._id;
-    else return successResponse([]); // No matching category = no results
+  let includeUnapproved = false;
+  if (searchParams.get("includeUnapproved") === "true") {
+    const user = await getAuthUser();
+    if (!user || !isModerator((user as { role?: string }).role)) {
+      return errorResponse("Forbidden", 403);
+    }
+    includeUnapproved = true;
   }
 
-  // Only show approved songs to non-admin users
+  await dbConnect();
+  const query: Record<string, unknown> = {};
+
+  if (category) {
+    const cat = await Category.findOne({ slug: String(category) });
+    if (!cat) return paginatedResponse([], 0, page, limit);
+    query.category = cat._id;
+  }
+
   if (!includeUnapproved) {
     query.isApproved = true;
+  } else if (searchParams.get("status") === "pending") {
+    query.isApproved = false;
   }
 
-  // Basic text search (case-insensitive regex on Amharic and English fields)
-  if (search) {
-    const regex = new RegExp(search, "i");
+  if (search && search.trim()) {
+    const regex = safeSearchRegex(search);
     query.$or = [
       { titleAm: regex },
       { titleEn: regex },
       { lyricsAm: regex },
       { lyricsEn: regex },
       { tags: regex },
+      { author: regex },
     ];
   }
 
   const total = await Song.countDocuments(query);
-  const songs = await Song.find(query)
-    .populate("category", "nameAm nameEn slug")
+  let find = Song.find(query).populate("category", "nameAm nameEn slug");
+  if (includeUnapproved) find = find.populate("createdBy", "name email");
+  const songs = await find
     .sort({ createdAt: -1 })
     .skip((page - 1) * limit)
     .limit(limit);
@@ -51,21 +63,30 @@ export async function GET(request: NextRequest) {
   return paginatedResponse(songs, total, page, limit);
 }
 
-// POST /api/songs — create (authenticated users, auto-unapproved for non-editors)
+// POST /api/songs — create (signed-in users; unapproved unless editor/admin)
 export async function POST(request: Request) {
   const user = await getAuthUser();
   if (!user) return errorResponse("Unauthorized", 401);
+  const { id, role } = user as { id?: string; role?: string };
 
-  const body = await request.json();
+  if (!rateLimit(`create-song:${id}`, 30, 60 * 60 * 1000).allowed) {
+    return errorResponse("Too many submissions. Please try again later.", 429);
+  }
+
+  const parsed = createSongSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return errorResponse(parsed.error.issues[0]?.message ?? "Invalid input", 400);
+  }
+
   await dbConnect();
-
-  const role = (user as any).role;
-  const isAutoApproved = role === "admin" || role === "editor";
+  if (!(await Category.exists({ _id: parsed.data.category }))) {
+    return errorResponse("Category not found", 400);
+  }
 
   const song = await Song.create({
-    ...body,
-    createdBy: (user as any).id,
-    isApproved: isAutoApproved,
+    ...parsed.data,
+    createdBy: id,
+    isApproved: isModerator(role),
   });
 
   return successResponse(song, 201);

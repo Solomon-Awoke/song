@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 
 interface PasswordStrengthProps {
   password: string;
@@ -17,7 +18,7 @@ function getStrength(password: string): StrengthLevel {
 
 const config: Record<
   StrengthLevel,
-  { label: string; color: string; barColor: string; width: string }
+  { label: "" | "weak" | "medium" | "strong"; color: string; barColor: string; width: string }
 > = {
   empty: {
     label: "",
@@ -26,19 +27,19 @@ const config: Record<
     width: "w-0",
   },
   weak: {
-    label: "Weak",
+    label: "weak",
     color: "text-red-accent",
     barColor: "bg-red-accent",
     width: "w-1/3",
   },
   medium: {
-    label: "Medium",
+    label: "medium",
     color: "text-warning",
     barColor: "bg-warning",
     width: "w-2/3",
   },
   strong: {
-    label: "Strong",
+    label: "strong",
     color: "text-success",
     barColor: "bg-success",
     width: "w-full",
@@ -46,6 +47,7 @@ const config: Record<
 };
 
 export default function PasswordStrength({ password }: PasswordStrengthProps) {
+  const t = useTranslations("PasswordStrength");
   const level = useMemo(() => getStrength(password), [password]);
   const { label, color, barColor, width } = config[level];
 
@@ -59,7 +61,7 @@ export default function PasswordStrength({ password }: PasswordStrengthProps) {
         />
       </div>
       <p className={`mt-1 text-xs font-medium transition-colors duration-300 ${color}`}>
-        {label}
+        {label ? t(label) : ""}
       </p>
     </div>
   );

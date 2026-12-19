@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useEffect, useCallback, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface MobileMenuProps {
   open: boolean;
@@ -9,12 +10,15 @@ interface MobileMenuProps {
 }
 
 export default function MobileMenu({ open, onClose, children }: MobileMenuProps) {
+  const t = useTranslations('Nav');
   const [visible, setVisible] = useState(false);
   const [animate, setAnimate] = useState(false);
 
+  // Mount as soon as it opens (state adjusted during render, not in an effect)
+  if (open && !visible) setVisible(true);
+
   useEffect(() => {
     if (open) {
-      setVisible(true);
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setAnimate(true);
@@ -56,7 +60,7 @@ export default function MobileMenu({ open, onClose, children }: MobileMenuProps)
           animate ? 'opacity-100' : 'opacity-0',
         ].join(' ')}
         onClick={onClose}
-        aria-label="Close menu"
+        aria-label={t('closeMenu')}
       />
 
       {/* Slide-in panel */}
@@ -77,7 +81,7 @@ export default function MobileMenu({ open, onClose, children }: MobileMenuProps)
               'text-text-primary/50 hover:text-gold hover:bg-gold/10',
               'transition-colors duration-150',
             ].join(' ')}
-            aria-label="Close menu"
+            aria-label={t('closeMenu')}
           >
             <svg
               width="20"
