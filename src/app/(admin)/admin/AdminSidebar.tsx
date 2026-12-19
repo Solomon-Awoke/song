@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { FiHome, FiMusic, FiGrid, FiUsers, FiUpload, FiShield } from 'react-icons/fi';
+import { FiHome, FiMusic, FiGrid, FiUsers, FiUpload, FiShield, FiFlag } from 'react-icons/fi';
 
 const navItems = [
   { label: 'dashboard', href: '/admin', icon: FiHome, adminOnly: false },
@@ -12,6 +12,7 @@ const navItems = [
   { label: 'users', href: '/admin/users', icon: FiUsers, adminOnly: true },
   { label: 'import', href: '/admin/import', icon: FiUpload, adminOnly: true },
   { label: 'moderation', href: '/admin/moderation', icon: FiShield, adminOnly: false },
+  { label: 'reports', href: '/admin/reports', icon: FiFlag, adminOnly: false },
 ];
 
 export default function AdminSidebar({ role }: { role?: string }) {

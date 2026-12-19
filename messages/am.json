@@ -18,7 +18,8 @@
     "userMenu": "የተጠቃሚ ምናሌ",
     "loginRegister": "ይግቡ / ይመዝገቡ",
     "siteTitle": "የኢትዮጵያ ኦርቶዶክስ መዝሙራት",
-    "siteTitleShort": "መዝሙራት"
+    "siteTitleShort": "መዝሙራት",
+    "profile": "መገለጫ"
   },
   "Search": {
     "placeholder": "መዝሙር ፈልግ...",
@@ -80,11 +81,23 @@
     "import": "አስመጣ",
     "moderation": "ማጽደቂያ",
     "addSong": "አዲስ መዝሙር ጨምር",
-    "editSong": "መዝሙር አስተካክል",
+    "editSong": "መዝሙሩን ያርትዑ",
     "deleteSong": "መዝሙር ሰርዝ",
     "approve": "አጽድቅ",
     "reject": "አትቀበል",
-    "navigation": "የአስተዳዳሪ ማውጫ"
+    "navigation": "የአስተዳዳሪ ማውጫ",
+    "reports": "ሪፖርቶች",
+    "reportsEmpty": "እዚህ ምንም ሪፖርት የለም።",
+    "resolve": "ተስተካክሏል",
+    "dismiss": "ተወው",
+    "reopen": "እንደገና ክፈት",
+    "open": "ክፍት",
+    "resolved": "ተስተካክሏል",
+    "dismissed": "የተተወ",
+    "viewSong": "መዝሙሩን ይመልከቱ",
+    "reportedBy": "ያሳወቀው",
+    "anonymous": "ያልታወቀ",
+    "retry": "እንደገና ይሞክሩ"
   },
   "Common": {
     "loading": "በመጫን ላይ...",
@@ -316,5 +329,40 @@
     "siteName": "የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን መንፈሳዊ መዝሙራት",
     "shortName": "ኦርቶዶክስ መዝሙራት",
     "description": "የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን መንፈሳዊ መዝሙራት ስብስብ — ግጥሞቹ በአማርኛ እና በእንግሊዝኛ።"
+  },
+  "Report": {
+    "button": "ስህተት ያሳውቁ",
+    "title": "ስህተት ያሳውቁ",
+    "hint": "በዚህ መዝሙር ውስጥ ያለውን ስህተት ይንገሩን (ቃል፣ መስመር፣ ርዕስ ወይም ምድብ)።",
+    "placeholder": "ለምሳሌ፦ ሁለተኛው አንቀጽ ... ይላል፤ ግን ... መሆን አለበት",
+    "submit": "ሪፖርት ይላኩ",
+    "cancel": "ይቅር",
+    "sending": "በመላክ ላይ...",
+    "thanks": "እናመሰግናለን። አርታኢ ይመለከተዋል።",
+    "tooShort": "እባክዎ ስህተቱን ይግለጹ (ቢያንስ 5 ፊደላት)።",
+    "failed": "ሪፖርቱን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+  },
+  "Profile": {
+    "title": "የእኔ መገለጫ",
+    "name": "ስም",
+    "email": "ኢሜይል",
+    "saveName": "ስም ያስቀምጡ",
+    "saving": "በማስቀመጥ ላይ...",
+    "nameSaved": "ስም ተቀምጧል",
+    "changePassword": "የይለፍ ቃል ይቀይሩ",
+    "setPassword": "የይለፍ ቃል ያዘጋጁ",
+    "currentPassword": "የአሁኑ የይለፍ ቃል",
+    "newPassword": "አዲስ የይለፍ ቃል",
+    "confirmPassword": "አዲሱን የይለፍ ቃል ያረጋግጡ",
+    "passwordsDoNotMatch": "የይለፍ ቃሎቹ አይመሳሰሉም",
+    "passwordChanged": "የይለፍ ቃል ተቀይሯል",
+    "updatePassword": "የይለፍ ቃል ያዘምኑ",
+    "submissions": "ያስገቧቸው መዝሙራት",
+    "noSubmissions": "እስካሁን ምንም መዝሙር አላስገቡም።",
+    "approved": "ጸድቋል",
+    "pending": "በግምገማ ላይ",
+    "loginRequired": "መገለጫዎን ለማየት እባክዎ ይግቡ።",
+    "login": "ይግቡ",
+    "error": "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።"
   }
 }

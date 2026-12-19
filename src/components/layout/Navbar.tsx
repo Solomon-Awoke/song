@@ -96,6 +96,7 @@ export default function Navbar() {
                   </button>
                   {/* Dropdown */}
                   <div className="absolute right-0 top-full z-50 mt-1 w-48 origin-top-right scale-95 rounded-lg border border-gold/10 bg-bg-mid p-1.5 opacity-0 shadow-2xl transition-all duration-150 group-hover:scale-100 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto">
+                    <Link href="/my/profile" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">👤 {t('profile')}</Link>
                     <Link href="/my/favorites" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">❤️ {t('favorites')}</Link>
                     <Link href="/my/playlists" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">📋 {t('playlists')}</Link>
                     {canAdmin && <Link href="/admin" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">🔧 {t('admin')}</Link>}
@@ -134,6 +135,7 @@ export default function Navbar() {
         {user ? (
           <div className="mt-4 border-t border-gold/10 pt-4 space-y-1">
             <div className="px-3 py-2 text-sm font-medium text-gold">{user.name || user.email}</div>
+            <Link href="/my/profile" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">👤 {t('profile')}</Link>
             <Link href="/my/favorites" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">❤️ {t('favorites')}</Link>
             <Link href="/my/playlists" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">📋 {t('playlists')}</Link>
             {canAdmin && <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">🔧 {t('admin')}</Link>}

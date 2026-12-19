@@ -56,3 +56,21 @@ export const updateRoleSchema = z.object({
   userId: z.string().regex(/^[a-f0-9]{24}$/i),
   role: z.enum(["viewer", "contributor", "editor", "admin"]),
 });
+
+export const createReportSchema = z.object({
+  slug: z.string().trim().min(1).max(300),
+  message: shortText(2000).min(5, "Please describe the mistake"),
+});
+
+export const updateReportSchema = z.object({
+  status: z.enum(["open", "resolved", "dismissed"]),
+});
+
+export const updateProfileSchema = z.object({
+  name: shortText(100).min(1, "Name is required"),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().max(200).optional(),
+  newPassword: passwordSchema,
+});

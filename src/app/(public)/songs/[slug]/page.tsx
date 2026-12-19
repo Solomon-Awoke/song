@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import LyricsDisplay from "@/components/song/LyricsDisplay";
 import ShareButton from "@/components/song/ShareButton";
+import ReportButton from "@/components/song/ReportButton";
 import ToastProvider from "@/components/ui/Toast";
 import { getSongBySlug } from "@/lib/queries";
 
@@ -200,7 +201,8 @@ async function SongContent({ slug }: { slug: string }) {
 
       <ToastProvider>
         <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-end gap-2">
+            <ReportButton slug={song.slug} />
             <ShareButton
               url={songUrl}
               titleAm={song.titleAm}

@@ -18,7 +18,8 @@
     "userMenu": "User menu",
     "loginRegister": "Login / Register",
     "siteTitle": "Ethiopian Orthodox Spiritual Songs",
-    "siteTitleShort": "Mezmur"
+    "siteTitleShort": "Mezmur",
+    "profile": "Profile"
   },
   "Search": {
     "placeholder": "Search songs...",
@@ -80,11 +81,23 @@
     "import": "Import",
     "moderation": "Moderation",
     "addSong": "Add Song",
-    "editSong": "Edit Song",
+    "editSong": "Edit hymn",
     "deleteSong": "Delete Song",
     "approve": "Approve",
     "reject": "Reject",
-    "navigation": "Admin navigation"
+    "navigation": "Admin navigation",
+    "reports": "Reports",
+    "reportsEmpty": "No reports here.",
+    "resolve": "Mark fixed",
+    "dismiss": "Dismiss",
+    "reopen": "Reopen",
+    "open": "Open",
+    "resolved": "Fixed",
+    "dismissed": "Dismissed",
+    "viewSong": "View hymn",
+    "reportedBy": "Reported by",
+    "anonymous": "Anonymous",
+    "retry": "Retry"
   },
   "Common": {
     "loading": "Loading...",
@@ -316,5 +329,40 @@
     "siteName": "Ethiopian Orthodox Tewahedo Church Spiritual Songs",
     "shortName": "EOTC Mezmur",
     "description": "A collection of Ethiopian Orthodox Tewahedo Church spiritual songs (mezmur) with lyrics in Amharic and English."
+  },
+  "Report": {
+    "button": "Report a mistake",
+    "title": "Report a mistake",
+    "hint": "Tell us what is wrong in this hymn (a word, a line, the title or the category).",
+    "placeholder": "e.g. The second verse says ... but it should be ...",
+    "submit": "Send report",
+    "cancel": "Cancel",
+    "sending": "Sending...",
+    "thanks": "Thank you. An editor will review it.",
+    "tooShort": "Please describe the mistake (at least 5 characters).",
+    "failed": "Could not send the report. Please try again."
+  },
+  "Profile": {
+    "title": "My profile",
+    "name": "Name",
+    "email": "Email",
+    "saveName": "Save name",
+    "saving": "Saving...",
+    "nameSaved": "Name saved",
+    "changePassword": "Change password",
+    "setPassword": "Set a password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "passwordChanged": "Password changed",
+    "updatePassword": "Update password",
+    "submissions": "My submissions",
+    "noSubmissions": "You have not submitted any hymns yet.",
+    "approved": "Approved",
+    "pending": "Pending review",
+    "loginRequired": "Please log in to see your profile.",
+    "login": "Login",
+    "error": "Something went wrong. Please try again."
   }
 }
