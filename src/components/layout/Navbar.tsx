@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
+import Link from 'next/link';
 import MobileMenu from './MobileMenu';
 
 export default function Navbar() {
@@ -48,19 +49,19 @@ export default function Navbar() {
           </button>
 
           {/* Logo / Title */}
-          <a
+          <Link
             href="/"
             className="flex items-center gap-2 text-sm font-semibold tracking-wide text-gold sm:text-base"
           >
             <span className="text-gold-light ethiopian-cross" aria-hidden="true" />
             <span className="hidden sm:inline">የኢትዮጵያ ኦርቶዶክስ መዝሙራት</span>
             <span className="sm:hidden">መዝሙራት</span>
-          </a>
+          </Link>
 
           {/* Desktop nav links */}
           <nav className="hidden items-center gap-1 sm:flex" aria-label="Main navigation">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 className={[
@@ -70,7 +71,7 @@ export default function Navbar() {
                 ].join(' ')}
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -101,16 +102,16 @@ export default function Navbar() {
                   </button>
                   {/* Dropdown */}
                   <div className="absolute right-0 top-full z-50 mt-1 w-48 origin-top-right scale-95 rounded-lg border border-gold/10 bg-bg-mid p-1.5 opacity-0 shadow-2xl transition-all duration-150 group-hover:scale-100 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto">
-                    <a href="/my/favorites" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">❤️ Favorites</a>
-                    <a href="/my/playlists" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">📋 Playlists</a>
-                    {(user as any)?.role === 'admin' && <a href="/admin" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">🔧 Admin</a>}
+                    <Link href="/my/favorites" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">❤️ Favorites</Link>
+                    <Link href="/my/playlists" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">📋 Playlists</Link>
+                    {(user as any)?.role === 'admin' && <Link href="/admin" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">🔧 Admin</Link>}
                     <hr className="my-1 border-gold/10" />
                     <button onClick={() => signOut({ callbackUrl: '/' })} className="w-full rounded-md px-3 py-2 text-left text-sm text-red-accent/70 transition-colors hover:bg-red-accent/10">🚪 Logout</button>
                   </div>
                 </div>
               </div>
             ) : (
-              <a href="/login" className="rounded-lg bg-gold px-3.5 py-1.5 text-xs font-medium text-bg-deep transition-colors hover:bg-gold-mid">Login</a>
+              <Link href="/login" className="rounded-lg bg-gold px-3.5 py-1.5 text-xs font-medium text-bg-deep transition-colors hover:bg-gold-mid">Login</Link>
             )}
           </div>
         </div>
@@ -122,7 +123,7 @@ export default function Navbar() {
           <span className="text-sm font-semibold text-gold">የኢትዮጵያ ኦርቶዶክስ መዝሙራት</span>
         </div>
         {navLinks.map((link) => (
-          <a
+          <Link
             key={link.href}
             href={link.href}
             onClick={() => setMobileMenuOpen(false)}
@@ -133,19 +134,19 @@ export default function Navbar() {
             ].join(' ')}
           >
             {link.label}
-          </a>
+          </Link>
         ))}
         {user ? (
           <div className="mt-4 border-t border-gold/10 pt-4 space-y-1">
             <div className="px-3 py-2 text-sm font-medium text-gold">{user.name || user.email}</div>
-            <a href="/my/favorites" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">❤️ Favorites</a>
-            <a href="/my/playlists" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">📋 Playlists</a>
-            {(user as any)?.role === 'admin' && <a href="/admin" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">🔧 Admin</a>}
+            <Link href="/my/favorites" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">❤️ Favorites</Link>
+            <Link href="/my/playlists" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">📋 Playlists</Link>
+            {(user as any)?.role === 'admin' && <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">🔧 Admin</Link>}
             <button onClick={() => { setMobileMenuOpen(false); signOut({ callbackUrl: '/' }); }} className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-accent/70 hover:bg-red-accent/10">🚪 Logout</button>
           </div>
         ) : (
           <div className="mt-4 border-t border-gold/10 pt-4">
-            <a href="/login" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg bg-gold px-3 py-2.5 text-center text-sm font-medium text-bg-deep hover:bg-gold-mid">Login / Register</a>
+            <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg bg-gold px-3 py-2.5 text-center text-sm font-medium text-bg-deep hover:bg-gold-mid">Login / Register</Link>
           </div>
         )}
       </MobileMenu>

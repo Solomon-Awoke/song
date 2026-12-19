@@ -30,9 +30,11 @@ export default function AuthPromptModal({
 
   const { emoji, message } = ACTION_MESSAGES[action];
 
+  // Mount as soon as it opens (state adjusted during render, not in an effect)
+  if (isOpen && !visible) setVisible(true);
+
   useEffect(() => {
     if (isOpen) {
-      setVisible(true);
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setAnimate(true);

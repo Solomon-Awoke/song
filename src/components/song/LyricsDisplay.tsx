@@ -235,53 +235,6 @@ export default function LyricsDisplay({
     }
   }
 
-  // ---------- Shared lyrics column ----------
-  function LyricsColumn({
-    lines,
-    lang,
-    title,
-  }: {
-    lines: string[];
-    lang: "am" | "en";
-    title: string;
-  }) {
-    if (lines.length === 0) return null;
-
-    return (
-      <div className={lang === "am" ? "font-sans" : "font-serif"}>
-        <h2
-          className={
-            lang === "am"
-              ? "mb-4 text-lg font-bold tracking-wide text-gold-light"
-              : "mb-4 text-lg font-bold italic tracking-wide text-gold-light/90"
-          }
-        >
-          {title}
-        </h2>
-        <div className="space-y-4" lang={lang === "am" ? "am" : "en"}>
-          {lines.map((line, i) => {
-            const isStanzaBreak =
-              i > 0 && line.startsWith("[") && line.endsWith("]");
-            return (
-              <p
-                key={i}
-                className={
-                  isStanzaBreak
-                    ? "pt-4 text-sm font-semibold tracking-wider text-gold/70"
-                    : lang === "am"
-                      ? "leading-[2.2] text-text-primary"
-                      : "leading-relaxed text-text-primary/90"
-                }
-              >
-                {isStanzaBreak ? line.slice(1, -1) : line}
-              </p>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       {/* ---------- Song Header ---------- */}
@@ -615,6 +568,53 @@ export default function LyricsDisplay({
         onClose={() => setShowAuthModal(false)}
         action={authAction}
       />
+    </div>
+  );
+}
+
+// ---------- Shared lyrics column ----------
+function LyricsColumn({
+  lines,
+  lang,
+  title,
+}: {
+  lines: string[];
+  lang: "am" | "en";
+  title: string;
+}) {
+  if (lines.length === 0) return null;
+
+  return (
+    <div className={lang === "am" ? "font-sans" : "font-serif"}>
+      <h2
+        className={
+          lang === "am"
+            ? "mb-4 text-lg font-bold tracking-wide text-gold-light"
+            : "mb-4 text-lg font-bold italic tracking-wide text-gold-light/90"
+        }
+      >
+        {title}
+      </h2>
+      <div className="space-y-4" lang={lang === "am" ? "am" : "en"}>
+        {lines.map((line, i) => {
+          const isStanzaBreak =
+            i > 0 && line.startsWith("[") && line.endsWith("]");
+          return (
+            <p
+              key={i}
+              className={
+                isStanzaBreak
+                  ? "pt-4 text-sm font-semibold tracking-wider text-gold/70"
+                  : lang === "am"
+                    ? "leading-[2.2] text-text-primary"
+                    : "leading-relaxed text-text-primary/90"
+              }
+            >
+              {isStanzaBreak ? line.slice(1, -1) : line}
+            </p>
+          );
+        })}
+      </div>
     </div>
   );
 }

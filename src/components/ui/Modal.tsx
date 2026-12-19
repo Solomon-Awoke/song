@@ -20,9 +20,11 @@ export default function Modal({
   const [visible, setVisible] = useState(false);
   const [animate, setAnimate] = useState(false);
 
+  // Mount as soon as it opens (state adjusted during render, not in an effect)
+  if (open && !visible) setVisible(true);
+
   useEffect(() => {
     if (open) {
-      setVisible(true);
       // Trigger enter animation on next frame
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {

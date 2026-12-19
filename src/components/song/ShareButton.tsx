@@ -18,24 +18,6 @@ export default function ShareButton({ url, titleAm, titleEn }: ShareButtonProps)
   const shareText = `${titleAm}${titleEn ? ` — ${titleEn}` : ""} — የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን መንፈሳዊ መዝሙራት`;
   const encodedText = encodeURIComponent(shareText);
 
-  const handleWebShare = useCallback(async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: titleAm,
-          text: shareText,
-          url,
-        });
-        return;
-      } catch (err: unknown) {
-        // User cancelled or the API failed — fall through to fallback
-        if (err instanceof Error && err.name === "AbortError") return;
-      }
-    }
-    // Fallback: copy URL
-    await handleCopyLink();
-  }, [url, titleAm, shareText]);
-
   const handleCopyLink = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -55,6 +37,24 @@ export default function ShareButton({ url, titleAm, titleEn }: ShareButtonProps)
       setTimeout(() => setCopied(false), 2000);
     }
   }, [url]);
+
+  const handleWebShare = useCallback(async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: titleAm,
+          text: shareText,
+          url,
+        });
+        return;
+      } catch (err: unknown) {
+        // User cancelled or the API failed — fall through to fallback
+        if (err instanceof Error && err.name === "AbortError") return;
+      }
+    }
+    // Fallback: copy URL
+    await handleCopyLink();
+  }, [url, titleAm, shareText, handleCopyLink]);
 
   const handleFacebookShare = useCallback(() => {
     window.open(
