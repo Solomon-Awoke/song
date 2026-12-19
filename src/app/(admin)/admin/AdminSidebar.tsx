@@ -2,18 +2,20 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { FiHome, FiMusic, FiGrid, FiUsers, FiUpload, FiShield } from 'react-icons/fi';
 
 const navItems = [
-  { label: 'Dashboard', href: '/admin', icon: FiHome, adminOnly: false },
-  { label: 'Songs', href: '/admin/songs', icon: FiMusic, adminOnly: false },
-  { label: 'Categories', href: '/admin/categories', icon: FiGrid, adminOnly: true },
-  { label: 'Users', href: '/admin/users', icon: FiUsers, adminOnly: true },
-  { label: 'Import', href: '/admin/import', icon: FiUpload, adminOnly: true },
-  { label: 'Moderation', href: '/admin/moderation', icon: FiShield, adminOnly: false },
+  { label: 'dashboard', href: '/admin', icon: FiHome, adminOnly: false },
+  { label: 'songs', href: '/admin/songs', icon: FiMusic, adminOnly: false },
+  { label: 'categories', href: '/admin/categories', icon: FiGrid, adminOnly: true },
+  { label: 'users', href: '/admin/users', icon: FiUsers, adminOnly: true },
+  { label: 'import', href: '/admin/import', icon: FiUpload, adminOnly: true },
+  { label: 'moderation', href: '/admin/moderation', icon: FiShield, adminOnly: false },
 ];
 
 export default function AdminSidebar({ role }: { role?: string }) {
+  const t = useTranslations('Admin');
   const pathname = usePathname();
   const items = navItems.filter((item) => !item.adminOnly || role === 'admin');
 
@@ -28,7 +30,7 @@ export default function AdminSidebar({ role }: { role?: string }) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin navigation">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label={t('navigation')}>
         {items.map((item) => {
           const isActive =
             item.href === '/admin'
@@ -48,7 +50,7 @@ export default function AdminSidebar({ role }: { role?: string }) {
               ].join(' ')}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
             </Link>
           );
         })}

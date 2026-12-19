@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useLocale } from "next-intl";
 import { Card } from "@/components/ui/Card";
 import type { SearchableSong } from "@/lib/search";
 
@@ -35,10 +36,18 @@ export default function SongCard({
   onHover,
   highlightedQuery = "",
 }: SongCardProps) {
+  const locale = useLocale();
+  const isEn = locale === "en";
   const lyricsPreview = (song.lyricsAm || song.lyricsEn || "").slice(0, 120);
   const categoryName = song.category
-    ? (song.category.nameAm || song.category.nameEn || "")
+    ? (isEn
+        ? song.category.nameEn || song.category.nameAm || ""
+        : song.category.nameAm || song.category.nameEn || "")
     : "";
+  // Main title follows the UI language (falling back to Amharic); the other
+  // language's title is shown as the small secondary title.
+  const primaryTitle = isEn && song.titleEn ? song.titleEn : song.titleAm;
+  const secondaryTitle = isEn && song.titleEn ? song.titleAm : song.titleEn;
 
   return (
     <Link
@@ -58,14 +67,14 @@ export default function SongCard({
           <div className="flex items-start justify-between gap-3">
             <h3 className="text-lg font-bold leading-tight text-gold">
               {highlightedQuery
-                ? highlightText(song.titleAm, highlightedQuery)
-                : song.titleAm}
+                ? highlightText(primaryTitle, highlightedQuery)
+                : primaryTitle}
             </h3>
-            {song.titleEn && (
+            {secondaryTitle && (
               <span className="hidden shrink-0 text-right text-xs italic text-text-primary/50 sm:block">
                 {highlightedQuery
-                  ? highlightText(song.titleEn, highlightedQuery)
-                  : song.titleEn}
+                  ? highlightText(secondaryTitle, highlightedQuery)
+                  : secondaryTitle}
               </span>
             )}
           </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { FiMusic, FiChevronRight } from "react-icons/fi";
+import { useTranslations } from "next-intl";
 import CreatePlaylistButton from "./CreatePlaylistButton";
 
 // ---------- Types ----------
@@ -21,14 +22,15 @@ interface PlaylistItem {
 // ---------- Empty State ----------
 
 function EmptyState() {
+  const t = useTranslations("Playlists");
   return (
     <div className="py-24 text-center">
       <div className="mb-4 text-4xl text-gold/40" aria-hidden="true">
         ✠
       </div>
-      <p className="text-lg text-text-primary/50">ምንም የመዝሙር ዝርዝር የለም</p>
+      <p className="text-lg text-text-primary/50">{t("emptyTitle")}</p>
       <p className="mt-1 text-sm text-text-primary/30">
-        You haven&apos;t created any playlists yet.
+        {t("emptyHint")}
       </p>
       <CreatePlaylistButton />
     </div>
@@ -39,6 +41,7 @@ function EmptyState() {
 
 function PlaylistCard({ playlist }: { playlist: PlaylistItem }) {
   const songCount = playlist.songs?.length ?? 0;
+  const t = useTranslations("Playlists");
 
   return (
     <Link
@@ -59,7 +62,7 @@ function PlaylistCard({ playlist }: { playlist: PlaylistItem }) {
             <div className="mt-3 flex items-center gap-2 text-xs text-text-primary/40">
               <FiMusic size="14" aria-hidden="true" />
               <span>
-                {songCount} song{songCount !== 1 ? "s" : ""}
+                {t("songCount", { count: songCount })}
               </span>
             </div>
           </div>
@@ -90,6 +93,7 @@ export default function PlaylistsPage() {
   const { data: session, status } = useSession();
   const [playlists, setPlaylists] = useState<PlaylistItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const t = useTranslations("Playlists");
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -118,12 +122,12 @@ export default function PlaylistsPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <div className="text-center">
-          <p className="mb-4 text-lg text-text-primary/50">Please log in to view your playlists.</p>
+          <p className="mb-4 text-lg text-text-primary/50">{t("loginRequired")}</p>
           <Link
             href="/login"
             className="inline-block rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
           >
-            Log In
+            {t("logIn")}
           </Link>
         </div>
       </div>
@@ -134,8 +138,8 @@ export default function PlaylistsPage() {
     <div className="mx-auto max-w-4xl px-4 py-12">
       <div className="mb-8 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gold">የመዝሙር ዝርዝሮች</h1>
-          <p className="mt-1 text-sm text-text-primary/50">My Playlists</p>
+          <h1 className="text-3xl font-bold text-gold">{t("title")}</h1>
+          <p className="mt-1 text-sm text-text-primary/50">{t("subtitle")}</p>
         </div>
         <CreatePlaylistButton />
       </div>

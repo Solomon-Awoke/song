@@ -3,17 +3,22 @@
 import { useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import MobileMenu from './MobileMenu';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { data: session } = useSession();
   const user = session?.user;
+  const t = useTranslations('Nav');
+  const role = (user as { role?: string } | undefined)?.role;
+  const canAdmin = role === 'admin' || role === 'editor';
 
   const navLinks = [
-    { label: 'Home', href: '/' },
-    { label: 'Browse', href: '/songs' },
-    { label: 'Search', href: '/search' },
+    { label: t('home'), href: '/' },
+    { label: t('browse'), href: '/songs' },
+    { label: t('search'), href: '/search' },
   ];
 
   return (
@@ -29,7 +34,7 @@ export default function Navbar() {
               'text-text-primary/60 hover:text-gold hover:bg-gold/10',
               'transition-colors duration-150',
             ].join(' ')}
-            aria-label="Open menu"
+            aria-label={t('openMenu')}
           >
             <svg
               width="22"
@@ -54,12 +59,12 @@ export default function Navbar() {
             className="flex items-center gap-2 text-sm font-semibold tracking-wide text-gold sm:text-base"
           >
             <span className="text-gold-light ethiopian-cross" aria-hidden="true" />
-            <span className="hidden sm:inline">የኢትዮጵያ ኦርቶዶክስ መዝሙራት</span>
-            <span className="sm:hidden">መዝሙራት</span>
+            <span className="hidden sm:inline">{t('siteTitle')}</span>
+            <span className="sm:hidden">{t('siteTitleShort')}</span>
           </Link>
 
           {/* Desktop nav links */}
-          <nav className="hidden items-center gap-1 sm:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-1 sm:flex" aria-label={t('mainNavigation')}>
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -77,18 +82,7 @@ export default function Navbar() {
 
           {/* Right section: auth + language */}
           <div className="flex items-center gap-2">
-            {/* Language switcher placeholder */}
-            <button
-              type="button"
-              className={[
-                'rounded-lg px-2.5 py-1.5 text-xs font-medium',
-                'border border-gold/20 text-text-primary/60',
-                'hover:text-gold hover:border-gold/50 transition-colors duration-150',
-              ].join(' ')}
-              aria-label="Switch language"
-            >
-              አማ
-            </button>
+            <LanguageSwitcher className="hidden sm:inline-flex" />
 
             {/* Auth: user info or login */}
             {user ? (
@@ -97,21 +91,21 @@ export default function Navbar() {
                   {user.name || user.email}
                 </span>
                 <div className="group relative">
-                  <button className="flex h-8 w-8 items-center justify-center rounded-full bg-gold/20 text-sm font-bold text-gold transition-colors hover:bg-gold/30">
+                  <button type="button" aria-label={t('userMenu')} aria-haspopup="menu" className="flex h-8 w-8 items-center justify-center rounded-full bg-gold/20 text-sm font-bold text-gold transition-colors hover:bg-gold/30">
                     {(user.name || user.email || '?').charAt(0).toUpperCase()}
                   </button>
                   {/* Dropdown */}
                   <div className="absolute right-0 top-full z-50 mt-1 w-48 origin-top-right scale-95 rounded-lg border border-gold/10 bg-bg-mid p-1.5 opacity-0 shadow-2xl transition-all duration-150 group-hover:scale-100 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto">
-                    <Link href="/my/favorites" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">❤️ Favorites</Link>
-                    <Link href="/my/playlists" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">📋 Playlists</Link>
-                    {(user as any)?.role === 'admin' && <Link href="/admin" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">🔧 Admin</Link>}
+                    <Link href="/my/favorites" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">❤️ {t('favorites')}</Link>
+                    <Link href="/my/playlists" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">📋 {t('playlists')}</Link>
+                    {canAdmin && <Link href="/admin" className="block rounded-md px-3 py-2 text-sm text-text-primary/70 transition-colors hover:bg-gold/10 hover:text-gold">🔧 {t('admin')}</Link>}
                     <hr className="my-1 border-gold/10" />
-                    <button onClick={() => signOut({ callbackUrl: '/' })} className="w-full rounded-md px-3 py-2 text-left text-sm text-red-accent/70 transition-colors hover:bg-red-accent/10">🚪 Logout</button>
+                    <button onClick={() => signOut({ callbackUrl: '/' })} className="w-full rounded-md px-3 py-2 text-left text-sm text-red-accent/70 transition-colors hover:bg-red-accent/10">🚪 {t('logout')}</button>
                   </div>
                 </div>
               </div>
             ) : (
-              <Link href="/login" className="rounded-lg bg-gold px-3.5 py-1.5 text-xs font-medium text-bg-deep transition-colors hover:bg-gold-mid">Login</Link>
+              <Link href="/login" className="rounded-lg bg-gold px-3.5 py-1.5 text-xs font-medium text-bg-deep transition-colors hover:bg-gold-mid">{t('login')}</Link>
             )}
           </div>
         </div>
@@ -119,8 +113,9 @@ export default function Navbar() {
 
       {/* Mobile slide-in menu */}
       <MobileMenu open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)}>
-        <div className="mb-4 border-b border-gold/10 pb-3">
-          <span className="text-sm font-semibold text-gold">የኢትዮጵያ ኦርቶዶክስ መዝሙራት</span>
+        <div className="mb-4 flex items-center justify-between gap-2 border-b border-gold/10 pb-3">
+          <span className="text-sm font-semibold text-gold">{t('siteTitle')}</span>
+          <LanguageSwitcher />
         </div>
         {navLinks.map((link) => (
           <Link
@@ -139,14 +134,14 @@ export default function Navbar() {
         {user ? (
           <div className="mt-4 border-t border-gold/10 pt-4 space-y-1">
             <div className="px-3 py-2 text-sm font-medium text-gold">{user.name || user.email}</div>
-            <Link href="/my/favorites" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">❤️ Favorites</Link>
-            <Link href="/my/playlists" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">📋 Playlists</Link>
-            {(user as any)?.role === 'admin' && <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">🔧 Admin</Link>}
-            <button onClick={() => { setMobileMenuOpen(false); signOut({ callbackUrl: '/' }); }} className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-accent/70 hover:bg-red-accent/10">🚪 Logout</button>
+            <Link href="/my/favorites" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">❤️ {t('favorites')}</Link>
+            <Link href="/my/playlists" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">📋 {t('playlists')}</Link>
+            {canAdmin && <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary/70 hover:text-gold hover:bg-gold/5">🔧 {t('admin')}</Link>}
+            <button onClick={() => { setMobileMenuOpen(false); signOut({ callbackUrl: '/' }); }} className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-accent/70 hover:bg-red-accent/10">🚪 {t('logout')}</button>
           </div>
         ) : (
           <div className="mt-4 border-t border-gold/10 pt-4">
-            <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg bg-gold px-3 py-2.5 text-center text-sm font-medium text-bg-deep hover:bg-gold-mid">Login / Register</Link>
+            <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg bg-gold px-3 py-2.5 text-center text-sm font-medium text-bg-deep hover:bg-gold-mid">{t('loginRegister')}</Link>
           </div>
         )}
       </MobileMenu>

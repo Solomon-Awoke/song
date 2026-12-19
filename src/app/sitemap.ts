@@ -4,7 +4,7 @@ import Song from "@/models/Song";
 import Category from "@/models/Category";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || "https://song-henna.vercel.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await dbConnect();

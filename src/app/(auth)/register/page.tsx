@@ -11,6 +11,7 @@ import PasswordStrength from "@/components/ui/PasswordStrength";
 
 export default function RegisterPage() {
   const t = useTranslations("Auth");
+  const tp = useTranslations("AuthPages");
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -38,25 +39,25 @@ export default function RegisterPage() {
     } = {};
 
     if (!name || name.trim().length < 2) {
-      errors.name = "Name must be at least 2 characters";
+      errors.name = tp("nameMinLength", { min: 2 });
     }
 
     if (!email) {
-      errors.email = "Email is required";
+      errors.email = tp("emailRequired");
     } else if (!/\S+@\S+\.\S+/.test(email)) {
-      errors.email = "Invalid email format";
+      errors.email = tp("invalidEmail");
     }
 
     if (!password) {
-      errors.password = "Password is required";
+      errors.password = tp("passwordRequired");
     } else if (password.length < 8) {
-      errors.password = "Password must be at least 8 characters";
+      errors.password = tp("passwordMinLength", { min: 8 });
     }
 
     if (!confirmPassword) {
-      errors.confirmPassword = "Please confirm your password";
+      errors.confirmPassword = tp("confirmPasswordRequired");
     } else if (password !== confirmPassword) {
-      errors.confirmPassword = "Passwords do not match";
+      errors.confirmPassword = tp("passwordsDoNotMatch");
     }
 
     setFieldErrors(errors);
@@ -82,14 +83,14 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Registration failed");
+        setError(data.error || tp("registrationFailed"));
         return;
       }
 
-      setSuccess(t("registerSuccess"));
+      setSuccess(tp("registerSuccess"));
       setTimeout(() => router.push("/login"), 1500);
     } catch {
-      setError("An unexpected error occurred");
+      setError(tp("unexpectedError"));
     } finally {
       setLoading(false);
     }
@@ -103,7 +104,7 @@ export default function RegisterPage() {
           <div className="mb-2 text-4xl">✠</div>
           <h1 className="text-2xl font-bold text-gold">{t("register")}</h1>
           <p className="mt-1 text-sm text-text-primary/60">
-            Create your account to save favorites and playlists
+            {tp("registerSubtitle")}
           </p>
         </div>
 
@@ -148,7 +149,7 @@ export default function RegisterPage() {
                     ? "border-red-accent focus:border-red-accent focus:ring-red-accent"
                     : "border-gold/20 focus:border-gold focus:ring-gold"
                 }`}
-                placeholder="Your name"
+                placeholder={tp("namePlaceholder")}
               />
             </div>
             {fieldErrors.name && (
@@ -182,7 +183,7 @@ export default function RegisterPage() {
                     ? "border-red-accent focus:border-red-accent focus:ring-red-accent"
                     : "border-gold/20 focus:border-gold focus:ring-gold"
                 }`}
-                placeholder="user@example.com"
+                placeholder={tp("emailPlaceholder")}
               />
             </div>
             {fieldErrors.email && (
@@ -220,14 +221,14 @@ export default function RegisterPage() {
                     ? "border-red-accent focus:border-red-accent focus:ring-red-accent"
                     : "border-gold/20 focus:border-gold focus:ring-gold"
                 }`}
-                placeholder="•••••••• (min 8 characters)"
+                placeholder={tp("passwordPlaceholderMin", { min: 8 })}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gold/60 transition-colors hover:text-gold"
                 tabIndex={-1}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? tp("hidePassword") : tp("showPassword")}
               >
                 {showPassword ? (
                   <FiEyeOff className="h-4 w-4" />
@@ -250,7 +251,7 @@ export default function RegisterPage() {
               htmlFor="confirmPassword"
               className="mb-1.5 block text-sm font-medium text-text-primary"
             >
-              Confirm Password
+              {tp("confirmPassword")}
             </label>
             <div className="relative">
               <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gold/60" />
@@ -280,7 +281,7 @@ export default function RegisterPage() {
                 onClick={() => setShowConfirm(!showConfirm)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gold/60 transition-colors hover:text-gold"
                 tabIndex={-1}
-                aria-label={showConfirm ? "Hide password" : "Show password"}
+                aria-label={showConfirm ? tp("hidePassword") : tp("showPassword")}
               >
                 {showConfirm ? (
                   <FiEyeOff className="h-4 w-4" />
@@ -316,7 +317,7 @@ export default function RegisterPage() {
         {/* Divider */}
         <div className="my-6 flex items-center gap-3">
           <div className="h-px flex-1 bg-gold/20" />
-          <span className="text-xs text-gold/60">OR</span>
+          <span className="text-xs text-gold/60">{tp("or")}</span>
           <div className="h-px flex-1 bg-gold/20" />
         </div>
 
@@ -331,7 +332,7 @@ export default function RegisterPage() {
 
         {/* Login link */}
         <p className="mt-6 text-center text-sm text-text-primary">
-          {t("hasAccount")}{" "}
+          {tp("hasAccount")}{" "}
           <Link
             href="/login"
             className="font-semibold text-gold transition-colors hover:text-gold-light"
