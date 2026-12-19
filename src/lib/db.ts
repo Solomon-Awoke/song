@@ -35,10 +35,21 @@ async function dbConnect(): Promise<typeof mongoose> {
   }
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI).then((m) => m);
+    cached.promise = mongoose
+      .connect(MONGODB_URI, {
+        // Fail fast (default is 30s) when the cluster is down or paused.
+        serverSelectionTimeoutMS: 10000,
+      })
+      .then((m) => m);
   }
 
-  cached.conn = await cached.promise;
+  try {
+    cached.conn = await cached.promise;
+  } catch (error) {
+    // Don't cache a failed connection: let the next request try again.
+    cached.promise = null;
+    throw error;
+  }
   return cached.conn;
 }
 
