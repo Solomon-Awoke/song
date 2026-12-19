@@ -121,10 +121,12 @@
     "siteName": "Ethiopian Orthodox Tewahedo Church Spiritual Songs",
     "notFoundTitle": "Song not found",
     "notFoundMessage": "The song you are looking for may have been removed or renamed, or it does not exist.",
-    "backToHome": "Back to Home"
+    "backToHome": "Back to Home",
+    "singer": "Singer:"
   },
   "SongCard": {
-    "songCount": "{count, plural, one {# song} other {# songs}}"
+    "songCount": "{count, plural, one {# song} other {# songs}}",
+    "singer": "Singer:"
   },
   "Share": {
     "shareText": "{title} — Ethiopian Orthodox Tewahedo Church Spiritual Songs",

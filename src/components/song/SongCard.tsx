@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@/components/ui/Card";
 import type { SearchableSong } from "@/lib/search";
 
@@ -30,6 +30,16 @@ function highlightText(text: string, query: string): React.ReactNode {
   );
 }
 
+/** First real lyric line: skips blank lines and section labels like "[አዝ]". */
+function firstLyricLine(lyrics: string): string {
+  for (const raw of lyrics.split("\n")) {
+    const line = raw.trim();
+    if (!line || /^\[[^\]]*\]$/.test(line)) continue;
+    return line.replace(/[[\]]/g, "").trim();
+  }
+  return "";
+}
+
 export default function SongCard({
   song,
   highlighted = false,
@@ -37,8 +47,11 @@ export default function SongCard({
   highlightedQuery = "",
 }: SongCardProps) {
   const locale = useLocale();
+  const t = useTranslations("SongCard");
   const isEn = locale === "en";
-  const lyricsPreview = (song.lyricsAm || song.lyricsEn || "").slice(0, 120);
+  const lyricsPreview = firstLyricLine(
+    (isEn && song.lyricsEn) || song.lyricsAm || song.lyricsEn || "",
+  );
   const categoryName = song.category
     ? (isEn
         ? song.category.nameEn || song.category.nameAm || ""
@@ -79,22 +92,31 @@ export default function SongCard({
             )}
           </div>
 
-          {/* Category badge */}
-          {categoryName && (
-            <span className="w-fit rounded-full bg-gold/10 px-2.5 py-0.5 text-xs font-medium text-gold-mid">
-              {categoryName}
-            </span>
+          {/* Singer and category */}
+          {(song.author || categoryName) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {song.author && (
+                <span className="text-sm text-text-primary/80">
+                  {t("singer")}{" "}
+                  {highlightedQuery
+                    ? highlightText(song.author, highlightedQuery)
+                    : song.author}
+                </span>
+              )}
+              {categoryName && (
+                <span className="w-fit rounded-full bg-gold/10 px-2.5 py-0.5 text-xs font-medium text-gold-mid">
+                  {categoryName}
+                </span>
+              )}
+            </div>
           )}
 
           {/* Lyrics preview */}
           {lyricsPreview && (
-            <p className="line-clamp-2 text-sm leading-relaxed text-text-primary/70">
+            <p className="line-clamp-1 text-sm italic leading-relaxed text-text-primary/70">
               {highlightedQuery
                 ? highlightText(lyricsPreview, highlightedQuery)
                 : lyricsPreview}
-              {(song.lyricsAm || song.lyricsEn || "").length > 120 && (
-                <span className="text-gold/60">…</span>
-              )}
             </p>
           )}
         </div>

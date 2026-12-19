@@ -200,6 +200,7 @@ function SongJsonLd({
 
 async function SongContent({ slug }: { slug: string }) {
   const song = await fetchSong(slug);
+  const t = await getTranslations("SongDetail");
 
   if (!song) {
     return <SongNotFound />;
@@ -214,7 +215,15 @@ async function SongContent({ slug }: { slug: string }) {
 
       <ToastProvider>
         <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-text-primary/80">
+              {song.author && (
+                <>
+                  <span className="text-text-primary/50">{t("singer")}</span>{" "}
+                  <span className="font-medium text-gold-mid">{song.author}</span>
+                </>
+              )}
+            </p>
             <ShareButton
               url={songUrl}
               titleAm={song.titleAm}
