@@ -1,0 +1,25 @@
+name: Keep database awake
+
+# The MongoDB Atlas free cluster pauses after a stretch with no connections.
+# Hitting /api/health every day opens a connection and pings the DB.
+# (A Vercel cron in vercel.json does the same; this is the backup and it
+# emails you when the site or DB is down.)
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily, 06:17 Addis Ababa
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping health endpoint
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://song-henna.vercel.app' }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 \
+            "$SITE_URL/api/health"

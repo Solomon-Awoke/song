@@ -1,0 +1,60 @@
+name: Back up database
+
+# Weekly mongodump of the production database, encrypted and kept as a
+# workflow artifact for 30 days. The repo is public, so the dump is always
+# encrypted before upload.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   MONGODB_URI        same connection string as in Vercel
+#   BACKUP_PASSPHRASE  a long random password; keep a copy somewhere safe
+#
+# Restore:
+#   gpg --batch --passphrase "$BACKUP_PASSPHRASE" -d backup.archive.gz.gpg > backup.archive.gz
+#   mongorestore --uri "$MONGODB_URI" --gzip --archive=backup.archive.gz
+on:
+  schedule:
+    - cron: "41 2 * * 0" # Sundays, 05:41 Addis Ababa
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check secrets
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$MONGODB_URI" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Add the MONGODB_URI and BACKUP_PASSPHRASE repository secrets to enable backups."
+            exit 1
+          fi
+
+      - name: Dump database
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: |
+          mkdir -p backup
+          docker run --rm -e MONGODB_URI -v "$PWD/backup:/backup" mongo:8 \
+            sh -c 'mongodump --uri "$MONGODB_URI" --gzip --archive=/backup/backup.archive.gz'
+          ls -lh backup
+
+      - name: Encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --passphrase "$BACKUP_PASSPHRASE" \
+            -o backup/backup.archive.gz.gpg backup/backup.archive.gz
+          rm backup/backup.archive.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_number }}
+          path: backup/backup.archive.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
