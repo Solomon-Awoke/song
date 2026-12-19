@@ -1,10 +1,10 @@
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
 import { Suspense } from "react";
 import LyricsDisplay from "@/components/song/LyricsDisplay";
 import ShareButton from "@/components/song/ShareButton";
 import ToastProvider from "@/components/ui/Toast";
+import { getSongBySlug } from "@/lib/queries";
 
 // ---------- Types ----------
 
@@ -25,26 +25,11 @@ interface SongData {
 
 // ---------- Helpers ----------
 
-async function getBaseUrl(): Promise<string> {
-  try {
-    const headersList = await headers();
-    const host = headersList.get("host") ?? "localhost:3000";
-    const protocol = headersList.get("x-forwarded-proto") ?? "http";
-    return `${protocol}://${host}`;
-  } catch {
-    return "http://localhost:3000";
-  }
-}
-
 async function fetchSong(slug: string): Promise<SongData | null> {
   try {
-    const baseUrl = await getBaseUrl();
-    const res = await fetch(`${baseUrl}/api/songs/${slug}`, {
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as SongData;
-  } catch {
+    return await getSongBySlug<SongData>(slug);
+  } catch (error) {
+    console.error("Failed to load song", error);
     return null;
   }
 }

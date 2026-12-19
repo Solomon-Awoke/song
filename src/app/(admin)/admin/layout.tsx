@@ -11,13 +11,17 @@ export default async function AdminLayout({
   const session = await auth();
   const role = (session?.user as any)?.role;
 
-  if (!session?.user || role !== 'admin') {
+  if (!session?.user) {
     redirect('/login?callbackUrl=/admin');
+  }
+  // Editors review and edit songs; admins also manage users, categories and imports
+  if (role !== 'admin' && role !== 'editor') {
+    redirect('/');
   }
 
   return (
     <div className="flex min-h-screen bg-bg-deep">
-      <AdminSidebar />
+      <AdminSidebar role={role} />
       <div className="ml-60 flex min-w-0 flex-1 flex-col">
         {/* Admin header */}
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-gold/10 bg-bg-mid/95 px-6 backdrop-blur-sm">

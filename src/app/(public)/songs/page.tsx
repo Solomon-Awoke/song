@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { getCategories, getSongs } from "@/lib/queries";
 import Link from "next/link";
 import type { SearchableSong } from "@/lib/search";
 import SongCard from "@/components/song/SongCard";
@@ -19,27 +19,12 @@ interface PaginationInfo {
   totalPages: number;
 }
 
-interface SongsResponse {
-  items: SearchableSong[];
-  pagination: PaginationInfo;
-}
-
 interface PageProps {
   searchParams: Promise<{ category?: string; page?: string }>;
 }
 
 // ---------- Helpers ----------
 
-async function getBaseUrl(): Promise<string> {
-  try {
-    const headersList = await headers();
-    const host = headersList.get("host") ?? "localhost:3000";
-    const protocol = headersList.get("x-forwarded-proto") ?? "http";
-    return `${protocol}://${host}`;
-  } catch {
-    return process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  }
-}
 
 function buildQueryString(
   params: Record<string, string | undefined>,
@@ -208,19 +193,12 @@ export const dynamic = "force-dynamic";
 export default async function SongsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const activeCategory = params.category ?? "";
-  const page = Math.max(1, parseInt(params.page ?? "1", 10));
-
-  const baseUrl = await getBaseUrl();
+  const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
 
   // Fetch categories for filter chips
   let categories: CategoryItem[] = [];
   try {
-    const catRes = await fetch(`${baseUrl}/api/categories`, {
-      cache: "no-store",
-    });
-    if (catRes.ok) {
-      categories = (await catRes.json()) as CategoryItem[];
-    }
+    categories = await getCategories<CategoryItem>();
   } catch {
     // Graceful fallback — chips just won't render
   }
@@ -230,20 +208,13 @@ export default async function SongsPage({ searchParams }: PageProps) {
   let pagination: PaginationInfo = { page: 1, limit: 20, total: 0, totalPages: 0 };
 
   try {
-    const songQuery = buildQueryString({
+    const data = await getSongs<SearchableSong>({
       category: activeCategory || undefined,
-      page: String(page),
-      limit: "20",
+      page,
+      limit: 20,
     });
-
-    const songRes = await fetch(`${baseUrl}/api/songs?${songQuery}`, {
-      cache: "no-store",
-    });
-    if (songRes.ok) {
-      const data = (await songRes.json()) as SongsResponse;
-      songs = data.items ?? [];
-      pagination = data.pagination ?? pagination;
-    }
+    songs = data.items;
+    pagination = data.pagination;
   } catch {
     // Graceful fallback — empty grid
   }
