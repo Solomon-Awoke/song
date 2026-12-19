@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import { headers } from "next/headers";
 import type { SearchableSong } from "@/lib/search";
 import SongCard from "@/components/song/SongCard";
 import CategoryCard from "@/components/song/CategoryCard";
+import { getCategories, getSongs } from "@/lib/queries";
 
 // ---------- Types ----------
 
@@ -16,17 +16,6 @@ interface CategoryItem {
 }
 
 // ---------- Helpers ----------
-
-async function getBaseUrl(): Promise<string> {
-  try {
-    const headersList = await headers();
-    const host = headersList.get("host") ?? "localhost:3000";
-    const protocol = headersList.get("x-forwarded-proto") ?? "http";
-    return `${protocol}://${host}`;
-  } catch {
-    return process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  }
-}
 
 // ---------- Hero Section ----------
 
@@ -53,16 +42,10 @@ function HeroSection() {
 // ---------- Categories Grid ----------
 
 async function CategoriesGrid() {
-  const baseUrl = await getBaseUrl();
   let categories: CategoryItem[] = [];
 
   try {
-    const res = await fetch(`${baseUrl}/api/categories`, {
-      cache: "no-store",
-    });
-    if (res.ok) {
-      categories = (await res.json()) as CategoryItem[];
-    }
+    categories = await getCategories<CategoryItem>();
   } catch {
     // Graceful fallback — render nothing if API unavailable
   }
@@ -118,20 +101,10 @@ function CategoriesFallback() {
 // ---------- Recent Songs ----------
 
 async function RecentSongs() {
-  const baseUrl = await getBaseUrl();
   let songs: SearchableSong[] = [];
 
   try {
-    const res = await fetch(`${baseUrl}/api/songs?limit=6`, {
-      cache: "no-store",
-    });
-    if (res.ok) {
-      const data = (await res.json()) as {
-        items: SearchableSong[];
-        pagination: { total: number };
-      };
-      songs = data.items ?? [];
-    }
+    songs = (await getSongs<SearchableSong>({ limit: 6 })).items;
   } catch {
     // Graceful fallback
   }

@@ -5,16 +5,17 @@ import { usePathname } from 'next/navigation';
 import { FiHome, FiMusic, FiGrid, FiUsers, FiUpload, FiShield } from 'react-icons/fi';
 
 const navItems = [
-  { label: 'Dashboard', href: '/admin', icon: FiHome },
-  { label: 'Songs', href: '/admin/songs', icon: FiMusic },
-  { label: 'Categories', href: '/admin/categories', icon: FiGrid },
-  { label: 'Users', href: '/admin/users', icon: FiUsers },
-  { label: 'Import', href: '/admin/import', icon: FiUpload },
-  { label: 'Moderation', href: '/admin/moderation', icon: FiShield },
+  { label: 'Dashboard', href: '/admin', icon: FiHome, adminOnly: false },
+  { label: 'Songs', href: '/admin/songs', icon: FiMusic, adminOnly: false },
+  { label: 'Categories', href: '/admin/categories', icon: FiGrid, adminOnly: true },
+  { label: 'Users', href: '/admin/users', icon: FiUsers, adminOnly: true },
+  { label: 'Import', href: '/admin/import', icon: FiUpload, adminOnly: true },
+  { label: 'Moderation', href: '/admin/moderation', icon: FiShield, adminOnly: false },
 ];
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ role }: { role?: string }) {
   const pathname = usePathname();
+  const items = navItems.filter((item) => !item.adminOnly || role === 'admin');
 
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-60 flex-col border-r border-gold/10 bg-bg-mid">
@@ -28,7 +29,7 @@ export default function AdminSidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin navigation">
-        {navItems.map((item) => {
+        {items.map((item) => {
           const isActive =
             item.href === '/admin'
               ? pathname === '/admin'
