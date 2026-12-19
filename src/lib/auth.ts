@@ -11,6 +11,8 @@ import { rateLimit, getClientIp } from "@/lib/rate-limit";
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: MongoDBAdapter(clientPromise),
   session: { strategy: "jwt" },
+  // Use the request's own host (works on Vercel previews and the live domain)
+  trustHost: true,
   pages: {
     signIn: "/login",
   },
@@ -18,6 +20,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      // Google verifies emails, so someone who first signed up with email and
+      // password can later use "Sign in with Google" on the same account
+      // instead of getting an OAuthAccountNotLinked error.
+      allowDangerousEmailAccountLinking: true,
     }),
     Credentials({
       name: "credentials",
