@@ -236,19 +236,16 @@
   "AuthPrompt": {
     "favorite": "መዝሙራትን በተወዳጆችዎ ለማስቀመጥ እባክዎ ይግቡ",
     "playlist": "የመዝሙር ዝርዝሮችን ለመፍጠርና ለማስተዳደር እባክዎ ይግቡ",
-    "share": "መዝሙራትን ለወዳጆችዎ ለማጋራት እባክዎ ይግቡ",
-    "pdf": "PDF ለማውረድ እባክዎ ይግቡ",
-    "general": "ይህን አገልግሎት ለመጠቀም እባክዎ ይግቡ",
     "dialogLabel": "መግባት ያስፈልጋል",
     "close": "ዝጋ",
     "signIn": "ይግቡ",
     "register": "ይመዝገቡ",
-    "maybeLater": "ምናልባት በኋላ"
+    "maybeLater": "ምናልባት በኋላ",
+    "openNote": "ሁሉንም መዝሙራት ያለ መለያ ማንበብ፣ መፈለግና ማጋራት ይችላሉ።"
   },
   "AuthPages": {
     "loginSubtitle": "ወደ ኢትዮጵያ መንፈሳዊ መዝሙራት እንኳን በደህና ተመለሱ",
     "registerSubtitle": "የሚወዷቸውን መዝሙራትና ዝርዝሮችን ለማስቀመጥ መለያ ይፍጠሩ",
-    "googleAccountCreated": "መለያዎ በGoogle ተፈጥሯል! አሁን መግባት ይችላሉ።",
     "email": "ኢሜይል",
     "emailPlaceholder": "user@example.com",
     "namePlaceholder": "ስምዎ",
@@ -273,7 +270,8 @@
     "registerSuccess": "በተሳካ ሁኔታ ተመዝግበዋል",
     "noAccount": "መለያ የለዎትም?",
     "hasAccount": "መለያ አለዎት?",
-    "backToLogin": "ወደ መግቢያ ይመለሱ"
+    "backToLogin": "ወደ መግቢያ ይመለሱ",
+    "continueWithoutAccount": "ያለ መለያ ይቀጥሉ"
   },
   "ForgotPassword": {
     "title": "የይለፍ ቃል ረስተዋል",

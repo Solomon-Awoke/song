@@ -236,19 +236,16 @@
   "AuthPrompt": {
     "favorite": "Sign in to save songs to your favorites",
     "playlist": "Sign in to create and manage playlists",
-    "share": "Sign in to share songs with friends",
-    "pdf": "Sign in to download PDFs",
-    "general": "Sign in to access this feature",
     "dialogLabel": "Sign-in required",
     "close": "Close",
     "signIn": "Sign In",
     "register": "Register",
-    "maybeLater": "Maybe later"
+    "maybeLater": "Maybe later",
+    "openNote": "You can read, search and share every mezmur without an account."
   },
   "AuthPages": {
     "loginSubtitle": "Welcome back to Ethiopian Spiritual Songs",
     "registerSubtitle": "Create your account to save favorites and playlists",
-    "googleAccountCreated": "Account created with Google! You can now sign in.",
     "email": "Email",
     "emailPlaceholder": "user@example.com",
     "namePlaceholder": "Your name",
@@ -273,7 +270,8 @@
     "registerSuccess": "Registered successfully",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
-    "backToLogin": "Back to Login"
+    "backToLogin": "Back to Login",
+    "continueWithoutAccount": "Continue without an account"
   },
   "ForgotPassword": {
     "title": "Forgot Password",

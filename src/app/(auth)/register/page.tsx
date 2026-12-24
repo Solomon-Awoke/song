@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { safeCallbackUrl, withCallback } from "@/lib/callback-url";
 import { signIn } from "next-auth/react";
 import { FcGoogle } from "react-icons/fc";
 import { FiEye, FiEyeOff, FiUser, FiMail, FiLock } from "react-icons/fi";
 import PasswordStrength from "@/components/ui/PasswordStrength";
 
-export default function RegisterPage() {
+function RegisterForm() {
   const t = useTranslations("Auth");
   const tp = useTranslations("AuthPages");
   const router = useRouter();
+  const callbackUrl = safeCallbackUrl(useSearchParams().get("callbackUrl"));
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -88,7 +90,7 @@ export default function RegisterPage() {
       }
 
       setSuccess(tp("registerSuccess"));
-      setTimeout(() => router.push("/login"), 1500);
+      setTimeout(() => router.push(withCallback("/login", callbackUrl)), 1500);
     } catch {
       setError(tp("unexpectedError"));
     } finally {
@@ -323,7 +325,7 @@ export default function RegisterPage() {
 
         {/* Google sign-up */}
         <button
-          onClick={() => signIn("google", { callbackUrl: "/login?registered=google" })}
+          onClick={() => signIn("google", { callbackUrl })}
           className="flex w-full items-center justify-center gap-3 rounded-lg border border-gold/20 bg-bg-deep px-4 py-2.5 text-text-primary transition-colors hover:bg-bg-accent"
         >
           <FcGoogle className="h-5 w-5" />
@@ -334,13 +336,31 @@ export default function RegisterPage() {
         <p className="mt-6 text-center text-sm text-text-primary">
           {tp("hasAccount")}{" "}
           <Link
-            href="/login"
+            href={withCallback("/login", callbackUrl)}
             className="font-semibold text-gold transition-colors hover:text-gold-light"
           >
             {t("login")}
           </Link>
         </p>
+
+        {/* Browsing never needs an account */}
+        <p className="mt-3 text-center text-sm">
+          <Link
+            href="/songs"
+            className="text-text-primary/60 underline-offset-4 transition-colors hover:text-gold hover:underline"
+          >
+            {tp("continueWithoutAccount")}
+          </Link>
+        </p>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense>
+      <RegisterForm />
+    </Suspense>
   );
 }

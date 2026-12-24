@@ -49,9 +49,7 @@ export default function LyricsDisplay({
   const [mobileTab, setMobileTab] = useState<LangTab>("am");
   const [showSpeedMenu, setShowSpeedMenu] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [authAction, setAuthAction] = useState<
-    "favorite" | "playlist" | "share" | "pdf" | "general"
-  >("general");
+  const [authAction, setAuthAction] = useState<"favorite" | "playlist">("favorite");
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const { isScrolling, speed, startScroll, stopScroll, setSpeed } =
     useAutoScroll(scrollContainerRef);
@@ -95,9 +93,8 @@ export default function LyricsDisplay({
     }
   }
 
-  function handleAuthRequired(
-    action: "favorite" | "playlist" | "share" | "pdf",
-  ) {
+  // Only saving needs an account. Reading, sharing and PDFs are open to everyone.
+  function handleAuthRequired(action: "favorite" | "playlist") {
     if (!isLoggedIn) {
       setAuthAction(action);
       setShowAuthModal(true);
@@ -159,7 +156,6 @@ export default function LyricsDisplay({
 
   // ---------- Share handler ----------
   async function handleShare() {
-    if (!handleAuthRequired("share")) return;
     const url = window.location.href;
     try {
       if (navigator.share) {
@@ -312,11 +308,7 @@ export default function LyricsDisplay({
         </button>
         <button
           type="button"
-          onClick={() => {
-            if (handleAuthRequired("pdf")) {
-              void handlePdfDownload();
-            }
-          }}
+          onClick={() => void handlePdfDownload()}
           className="inline-flex items-center gap-1.5 rounded-lg border border-gold/20 bg-bg-mid/50 px-3.5 py-2 text-xs font-medium text-text-primary/70 transition-all duration-150 hover:border-gold/50 hover:text-gold"
           aria-label={t("downloadPdf")}
         >
