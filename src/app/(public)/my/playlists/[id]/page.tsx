@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { withCallback } from "@/lib/callback-url";
 import { useEffect, useState } from "react";
 import { FiArrowLeft, FiMusic } from "react-icons/fi";
 import { useTranslations } from "next-intl";
@@ -94,7 +95,7 @@ export default function PlaylistDetailPage() {
     return () => { cancelled = true; };
   }, [status, params.id]);
 
-  if (status === "loading" || isLoading) {
+  if (status === "loading" || (status === "authenticated" && isLoading)) {
     return <LoadingSpinner />;
   }
 
@@ -104,7 +105,7 @@ export default function PlaylistDetailPage() {
         <div className="text-center">
           <p className="mb-4 text-lg text-text-primary/50">{t("loginRequired")}</p>
           <Link
-            href="/login"
+            href={withCallback("/login", `/my/playlists/${params.id}`)}
             className="inline-block rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
           >
             {t("logIn")}

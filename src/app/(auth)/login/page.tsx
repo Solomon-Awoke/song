@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { safeCallbackUrl, withCallback } from "@/lib/callback-url";
 import { FcGoogle } from "react-icons/fc";
 import { FiEye, FiEyeOff, FiMail, FiLock } from "react-icons/fi";
 import { Suspense } from "react";
@@ -14,7 +15,7 @@ function LoginForm() {
   const tp = useTranslations("AuthPages");
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -88,13 +89,6 @@ function LoginForm() {
         {error && (
           <div className="mb-4 rounded-lg bg-red-accent/10 px-4 py-3 text-sm text-red-accent">
             {error}
-          </div>
-        )}
-
-        {/* Success message for Google registration */}
-        {searchParams.get("registered") === "google" && (
-          <div className="mb-4 rounded-lg bg-success/10 px-4 py-3 text-sm text-success">
-            ✅ {tp("googleAccountCreated")}
           </div>
         )}
 
@@ -242,10 +236,20 @@ function LoginForm() {
         <p className="mt-6 text-center text-sm text-text-primary">
           {tp("noAccount")}{" "}
           <Link
-            href="/register"
+            href={withCallback("/register", callbackUrl)}
             className="font-semibold text-gold transition-colors hover:text-gold-light"
           >
             {t("register")}
+          </Link>
+        </p>
+
+        {/* Browsing never needs an account */}
+        <p className="mt-3 text-center text-sm">
+          <Link
+            href="/songs"
+            className="text-text-primary/60 underline-offset-4 transition-colors hover:text-gold hover:underline"
+          >
+            {tp("continueWithoutAccount")}
           </Link>
         </p>
       </div>

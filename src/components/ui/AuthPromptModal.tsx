@@ -2,20 +2,19 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { withCallback } from "@/lib/callback-url";
 
 interface AuthPromptModalProps {
   isOpen: boolean;
   onClose: () => void;
-  action: "favorite" | "playlist" | "share" | "pdf" | "general";
+  action: "favorite" | "playlist";
 }
 
 const ACTION_EMOJI: Record<AuthPromptModalProps["action"], string> = {
   favorite: "❤️",
   playlist: "📋",
-  share: "🔗",
-  pdf: "📄",
-  general: "🔐",
 };
 
 export default function AuthPromptModal({
@@ -26,6 +25,7 @@ export default function AuthPromptModal({
   const [visible, setVisible] = useState(false);
   const [animate, setAnimate] = useState(false);
 
+  const pathname = usePathname();
   const t = useTranslations("AuthPrompt");
   const emoji = ACTION_EMOJI[action];
   const message = t(action);
@@ -137,13 +137,16 @@ export default function AuthPromptModal({
           <p className="mb-2 text-3xl" aria-hidden="true">
             {emoji}
           </p>
-          <p className="mb-8 font-sans text-lg font-semibold leading-relaxed text-text-primary">
+          <p className="mb-2 font-sans text-lg font-semibold leading-relaxed text-text-primary">
             {message}
+          </p>
+          <p className="mb-8 text-sm leading-relaxed text-text-primary/60">
+            {t("openNote")}
           </p>
 
           {/* Sign In Button */}
           <Link
-            href="/login"
+            href={withCallback("/login", pathname)}
             className={[
               "w-full rounded-lg bg-gold px-5 py-3 text-center text-sm font-bold uppercase tracking-wider",
               "text-bg-deep transition-all duration-150",
@@ -156,7 +159,7 @@ export default function AuthPromptModal({
 
           {/* Register Button */}
           <Link
-            href="/register"
+            href={withCallback("/register", pathname)}
             className={[
               "mt-3 w-full rounded-lg border border-gold/40 px-5 py-3 text-center text-sm font-medium uppercase tracking-wider",
               "text-gold transition-all duration-150",

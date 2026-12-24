@@ -79,7 +79,7 @@ export default function FavoritesPage() {
       });
   }, [status]);
 
-  if (status === "loading" || isLoading) {
+  if (status === "loading" || (status === "authenticated" && isLoading)) {
     return <LoadingSpinner />;
   }
 
@@ -89,7 +89,7 @@ export default function FavoritesPage() {
         <div className="text-center">
           <p className="mb-4 text-lg text-text-primary/50">{t("loginRequired")}</p>
           <Link
-            href="/login"
+            href="/login?callbackUrl=/my/favorites"
             className="inline-block rounded-lg border border-gold/30 bg-bg-mid px-5 py-2.5 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
           >
             {t("logIn")}
